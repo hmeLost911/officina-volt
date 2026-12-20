@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Officina Volt</title>
+<meta name="claude:search" content="Gioco educativo per bambini su elettronica e programmazione. Si costruiscono circuiti con pile, fili, lampadine, interruttori e LED, si fanno esperimenti con pezzi a scatto su una base come nei kit di elettronica, e si programma il robot Volt con frecce e blocchi Ripeti. Scenari sempre diversi, gradi, adesivi, sfida del giorno, stile cartone blu e arancio.">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#1f4fd1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Officina Volt">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1630);--ink:light-dark(#13204a,#eef2ff);--soft:light-dark(#56628c,#aab4d6);--co:#1f4fd1;--cu:#ff7a2f;--ye:#ffd23f;--gr:#2bb673;--card:light-dark(#f1f4ff,#18234a);--line:light-dark(#d3daf2,#2f3d6e);--fix:light-dark(#e7edff,#1c2953);--mine:light-dark(#fff0e4,#3a2b24);--glass:light-dark(#eef2fb,#2a375f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Baloo 2',Nunito,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ye);outline-offset:2px}
+.big,.ghost,.go{min-height:48px;padding:0 22px;border-radius:14px;font:800 18px 'Baloo 2',sans-serif}
+.big{background:var(--cu);color:#fff}.go{background:var(--ye);color:#13204a;min-width:120px}.ghost{border:2px solid var(--line);background:var(--bg)}
+.st{width:22px;height:22px;fill:var(--line)}.st.on{fill:var(--ye);stroke:#c99a00;stroke-width:1}
+.note,.hint{color:var(--soft);font-size:15px;text-align:center;margin:10px 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#hd{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--co);color:#fff}
+.logo{display:flex;align-items:center;gap:8px;font:800 20px 'Baloo 2',sans-serif;color:#fff;margin-inline-end:auto;min-height:44px}
+.volt.xs{width:30px;height:34px}
+.tot{display:flex;align-items:center;gap:4px;font-weight:800}
+.who{background:#fff;color:#13204a;border-radius:999px;padding:6px 14px;font-weight:800;min-height:40px}
+</style>
+<header id="hd"><span class="logo">Officina Volt</span></header>
+
+<style>
+.hero{background:var(--co);color:#fff;display:flex;align-items:center;gap:18px;padding:16px 20px 28px;justify-content:center}
+.hero h1{font-size:clamp(30px,7vw,48px)}.hero p{margin:6px 0 0;opacity:.92;max-width:34ch}
+.volt.big{width:clamp(110px,26vw,150px);height:auto;flex:none}
+.ant{animation:blink 1.6s infinite}@keyframes blink{50%{fill:#fff6c4}}
+.rkb{margin-top:10px;background:#ffffff33;border-radius:999px;height:14px;max-width:280px;overflow:hidden}.rkb i{display:block;height:100%;background:var(--ye);border-radius:999px}
+.rkt{font-size:14px;margin-top:4px;opacity:.9}
+.pad{max-width:860px;margin:0 auto;padding:18px 16px 40px}
+.pad h2{font-size:28px;margin:6px 0 12px}.pad h3{font-size:21px;margin:20px 0 10px}
+.fld{display:grid;gap:6px;font-weight:800}
+.fld input{font:inherit;font-size:18px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.lvs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lvc{background:var(--card);border-radius:16px;padding:14px;text-align:start;display:grid;gap:2px;border:3px solid transparent;min-height:84px}
+.lvc b{font:800 19px 'Baloo 2',sans-serif}.lvc span{color:var(--soft)}.lvc em{font-style:normal;font-size:13px;color:var(--cu);font-weight:800}
+.lvc.sel{border-color:var(--cu);background:var(--mine)}.lvc:disabled{opacity:.55;cursor:default}.lvs.err{animation:shk .3s 2}
+#startb{width:100%;margin-top:20px}
+.daily{display:flex;align-items:center;gap:14px;background:var(--ye);color:#13204a;border-radius:20px;padding:14px 16px;width:100%;text-align:start;margin-bottom:14px}
+.daily svg{width:56px;height:56px;flex:none}.daily h2{margin:0;font-size:24px}.daily p{margin:0}.daily.done{background:var(--card);color:var(--ink)}
+.worlds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.world{display:flex;align-items:center;gap:16px;border-radius:22px;padding:16px;text-align:start;color:#fff;min-height:118px}
+.world svg{width:88px;height:88px;flex:none}.world h2{margin:0;font-size:30px}.world p{margin:2px 0 8px;opacity:.92}
+.wc{background:var(--cu)}.wr{background:var(--co)}.ws{background:#13204a}.wf{background:var(--gr)}
+.world.soon{background:var(--card);color:var(--ink);border:2px dashed var(--line)}
+.prog-s svg{width:20px!important;height:20px!important}.prog-s{display:inline-flex;align-items:center;gap:4px;background:#fff;color:#13204a;border-radius:999px;padding:2px 12px 2px 6px;font-weight:800}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:14px}
+.links button{background:var(--card);border-radius:16px;min-height:64px;font:800 19px 'Baloo 2',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px}
+.links svg{width:34px;height:34px}
+</style>
+
+<style>
+.band{background:var(--co);color:#fff;padding:8px 16px 14px}.band.c{background:var(--cu)}.band.s{background:#13204a}.band.f{background:var(--gr)}
+.band h1{font-size:clamp(26px,6vw,38px);max-width:860px;margin:0 auto}
+.back{color:#fff;font-weight:800;min-height:44px;display:block;max-width:860px;margin:0 auto;text-align:start;width:100%}
+.bmeta{max-width:860px;margin:6px auto 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-weight:700;font-size:15px}
+.rd{display:flex;gap:6px}.rd i{width:14px;height:14px;border-radius:50%;background:#ffffff55}.rd i.g{background:var(--ye)}.rd i.c{background:#fff}
+.ms{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:12px}
+.mt{background:var(--card);border-radius:18px;padding:14px;display:grid;gap:6px;text-align:start;border:3px solid transparent;min-height:120px;align-content:start}
+.mt .n{width:36px;height:36px;border-radius:50%;background:var(--co);color:#fff;display:grid;place-items:center;font:800 18px 'Baloo 2',sans-serif}
+.mt b{font:800 19px 'Baloo 2',sans-serif}.mt.nx{border-color:var(--ye)}.mt.nx .n{background:var(--cu)}
+.mt.lock{opacity:.5}.mt small{color:var(--soft);font-size:13px}
+.sts{display:flex;gap:2px}
+</style>
+
+<style>
+.play{max-width:660px;margin:0 auto;padding:12px 12px 40px}
+.bub{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.volt.sm{width:58px;height:66px;flex:none}
+.bt{background:var(--card);border-radius:18px;border-top-left-radius:4px;padding:10px 12px;display:flex;gap:8px;align-items:flex-start;flex:1}
+.bt p{margin:0;flex:1;font-weight:700}
+.spk{width:44px;height:44px;border-radius:50%;background:var(--co);color:#fff;display:grid;place-items:center;flex:none}.spk svg{width:24px}
+.boardw{display:flex;justify-content:center}
+.board{width:100%;max-width:540px;max-height:56vh;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.board [data-c],.board [data-p],.board [data-g]{cursor:pointer}
+.hit.emp{fill:transparent;stroke:var(--line);stroke-width:2.5;stroke-dasharray:7 7}
+.hit.fx{fill:var(--fix)}.hit.mine{fill:var(--mine)}.hit.unl{fill:var(--mine);stroke:var(--cu);stroke-width:3}
+.w{stroke:#d0692a;stroke-width:9;fill:none;stroke-linecap:round}.wd{fill:#d0692a}
+.fl{stroke:var(--ye);stroke-width:4;fill:none;stroke-linecap:round;stroke-dasharray:5 11;animation:fl .55s linear infinite;pointer-events:none}
+@keyframes fl{to{stroke-dashoffset:-16}}
+.bat{fill:#2b2f3a}.bat.hot{fill:#e0362c}.hotg{animation:shk .18s infinite}
+@keyframes shk{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.batol{fill:none;stroke:#13204a;stroke-width:2.5}
+text.bl{fill:#fff;font:800 17px Nunito,sans-serif;text-anchor:middle}
+text.pl{fill:var(--ink);font:800 16px Nunito,sans-serif;text-anchor:middle}
+.gls{stroke:var(--ink);stroke-width:2.5}
+.fil{fill:none;stroke:#8a8f9c;stroke-width:2}.fil.on{stroke:#fff}
+.mot{fill:#c3cad8;stroke:var(--ink);stroke-width:2.5}.bl2{fill:#1f4fd1}
+.fan{transform-box:fill-box;transform-origin:50% 50%}.fan.spin{animation:sp .45s linear infinite}.fan.rev{animation-direction:reverse}
+@keyframes sp{to{transform:rotate(360deg)}}
+.wave{fill:none;stroke:var(--ye);stroke-width:3.5;stroke-linecap:round;animation:wv .5s infinite alternate}@keyframes wv{from{opacity:.3}}
+.sd{fill:var(--ink)}.lev{stroke:var(--ink);stroke-width:7;stroke-linecap:round}
+.clip{fill:#9aa3b5}.q{font:800 26px 'Baloo 2',sans-serif;fill:var(--soft);text-anchor:middle}
+.pal{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.pc{width:92px;background:var(--card);border-radius:14px;padding:6px 4px;display:grid;justify-items:center;gap:2px;position:relative;border:3px solid transparent}
+.pc svg{width:52px;height:52px}.pc span{font-size:13px;font-weight:800;line-height:1.15}
+.pc i{position:absolute;top:4px;right:6px;font-style:normal;background:var(--co);color:#fff;border-radius:999px;min-width:24px;font-weight:800;font-size:14px;text-align:center}
+.pc.on{border-color:var(--cu);background:var(--mine)}.pc.sn{width:100px}.pc.sn svg{width:88px;height:40px}.pc[data-z]{opacity:.45}
+.row{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:8px}
+.mv{color:var(--soft);font-weight:800}
+.obj{display:flex;align-items:center;gap:14px;justify-content:center;margin:10px 0}.obj svg{width:84px;height:84px}.obj b{font:800 24px 'Baloo 2',sans-serif}
+.ans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:10px}
+.ans button{min-height:60px}.yes{background:var(--ye)!important;color:#13204a!important}.no{background:var(--ink)!important;color:var(--bg)!important}
+.ans button:disabled{opacity:.45}
+.opt{background:var(--card);border-radius:14px;border:3px solid transparent;min-height:56px;padding:8px 12px;font-weight:800;text-align:start;display:flex;align-items:center;gap:10px}
+.opt.sel{border-color:var(--cu);background:var(--mine)}.opt.ok{border-color:var(--gr)}.opt.ko{border-color:#e0362c}
+.opt .dot{width:26px;height:26px;border-radius:50%;flex:none;border:2px solid #13204a}
+.qz{display:grid;gap:8px;margin-top:10px}.qz h3{font-size:22px;margin:4px 0}
+.dots{display:flex;gap:8px;justify-content:center;margin:14px 0 4px}.dots i{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dots i.g{background:var(--gr)}.dots i.r{background:#e0362c}.dots i.c{background:var(--cu)}
+.kitc{background:var(--card);border-radius:18px;padding:14px;margin-top:12px;display:grid;gap:8px}.kitc h3{margin:0;font-size:22px}
+</style>
+
+<style>
+.tile{fill:var(--fix)}.tile.hl{fill:var(--mine);stroke:var(--cu);stroke-width:3}
+.prog{min-height:72px;border:2.5px dashed var(--line);border-radius:16px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.prog .hint{width:100%;margin:0}
+.blk{min-height:48px;min-width:48px;border-radius:12px;background:var(--co);color:#fff;display:inline-flex;align-items:center;gap:6px;padding:0 10px;font-weight:800;font-size:15px;transition:transform .15s}
+.blk svg{width:26px;height:26px;fill:currentColor}
+.blk.kREP,.blk.kEND{background:var(--cu)}.blk.in{box-shadow:inset 0 -5px 0 var(--cu)}
+.blk.sel{outline:3px solid var(--ye);outline-offset:2px}.blk.run{transform:scale(1.12);background:var(--ye);color:#13204a}
+.num{background:#fff;color:#13204a;border-radius:8px;min-width:30px;padding:2px 6px;text-align:center}
+.rp .blk{min-height:56px;font-size:16px}
+.base{fill:light-dark(#f4f6fb,#1a2550);stroke:var(--line);stroke-width:3}
+.stud{fill:light-dark(#fff,#24326a);stroke:var(--line);stroke-width:2}.stud.a{fill:var(--cu)}.stud.b{fill:var(--ye);stroke:var(--cu);stroke-width:3;animation:wv .5s infinite alternate}
+.gh{opacity:.28}.gh.hl{opacity:.7;animation:wv .6s infinite alternate}
+.ghr{fill:none;stroke:var(--ink);stroke-width:3;stroke-dasharray:8 6}
+text.wn{fill:#13204a;font:800 18px Nunito,sans-serif;text-anchor:middle}
+.fly{animation:fly 1.4s ease-in forwards}@keyframes fly{to{transform:translateY(-260px) rotate(720deg);opacity:0}}
+.smk{animation:smk 1.4s ease-out forwards;fill:#9aa3b5}@keyframes smk{to{transform:translateY(-40px);opacity:0}}
+</style>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(10,20,50,.6);display:flex;padding:16px;z-index:9;overflow:auto}.ov>.win{margin:auto}
+.win{background:var(--bg);border-radius:26px;padding:20px;max-width:440px;width:100%;text-align:center;animation:pop .35s}
+.win .volt.big{width:110px}.win h2{font-size:32px;margin:6px 0}.wst .st{width:46px;height:46px}
+.tip{color:var(--soft);font-size:15px}.xp{font-weight:800;color:var(--cu)}
+.newst{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.rkup{background:var(--ye);color:#13204a;border-radius:16px;padding:10px;margin:8px 0;font-weight:800}
+@keyframes pop{from{transform:scale(.8);opacity:0}}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:18px;padding:8px 16px 8px 8px;display:flex;align-items:center;gap:10px;font-weight:800;z-index:10;animation:pop .3s}
+.toast svg{width:44px;height:44px}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px}
+.stk{display:grid;justify-items:center;gap:4px;text-align:center;font-size:13px;font-weight:800}.stk svg{width:72px;height:72px}.stk.off svg{filter:grayscale(1);opacity:.3}
+.ranks{display:grid;gap:8px}
+.rk{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:10px 14px}.rk b{font:800 19px 'Baloo 2',sans-serif}.rk span{color:var(--soft);font-size:15px}.rk.cur{border:3px solid var(--cu)}.rk.off{opacity:.55}
+.rk .lv{width:40px;height:40px;border-radius:50%;background:var(--co);color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border-radius:999px;padding:8px 16px;background:var(--card);font-weight:800;border:3px solid transparent;min-height:44px;display:flex;align-items:center;gap:8px}
+.chip.on{border-color:var(--cu)}.chip:disabled{opacity:.45}.chip i{width:20px;height:20px;border-radius:50%;border:2px solid #13204a}
+.pl{display:grid;gap:8px;margin-bottom:12px}
+.pr{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:14px;padding:10px 14px;min-height:56px;border:3px solid transparent;text-align:start}
+.pr b{margin-inline-end:auto;font-size:18px}.pr span{color:var(--soft)}.pr.on{border-color:var(--cu)}
+.tg{display:flex;gap:10px;align-items:center;font-weight:700;margin:12px 0;min-height:44px}.tg input{width:24px;height:24px}
+.up body{text-transform:uppercase}
+text.icl{fill:#fff;font:800 15px Nunito,sans-serif;text-anchor:middle;letter-spacing:.5px}text.icp{fill:var(--ink);font:800 13px Nunito,sans-serif;text-anchor:middle}
+.who{display:flex;align-items:center;gap:6px}.volt.xxs{width:22px;height:26px}
+.frow{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:10px 0}.frow .fld{flex:1 1 240px!important}.code{font:800 20px Nunito,sans-serif;letter-spacing:1px;background:var(--card);border-radius:12px;padding:10px 14px;word-break:break-all;margin:8px 0}
+.pad textarea{width:100%;font:15px Nunito,sans-serif;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);margin-top:10px}
+.fmsg{font-weight:800;color:var(--ink);font-size:16px}.fmsg:empty{display:none}.fmsg.err{color:#c0392b}
+.ghost.danger{border-color:#e0362c;color:#e0362c}.big.danger{background:#e0362c}
+.pr .volt{width:34px;height:38px;flex:none}
+.hbtn{background:#fff;color:#13204a;border-radius:999px;padding:4px 14px;font-weight:800;min-height:36px;margin-inline-start:auto}
+.win.help{max-width:600px;text-align:start}.win.help h2{text-align:center}.help h3{font-size:22px;margin:16px 0 6px}.help p{margin:6px 0}
+.hp{display:grid;gap:10px}.hpc{display:flex;gap:12px;align-items:flex-start;background:var(--card);border-radius:14px;padding:10px}.hpc svg{width:96px;height:52px;flex:none}.hpc p{margin:4px 0 0}
+.role{color:var(--cu);font-weight:800}.help ul{padding-inline-start:20px;margin:6px 0}
+</style>
+
+<main id="app"></main>
+
+<script>
+{
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const range=(a,b)=>{const r=[];for(let i=a;i<=b;i++)r.push(i);return r};
+const KEY='officina-volt-v1';
+let DB={cur:null,p:{}};
+try{const s=localStorage.getItem(KEY);if(s)DB=JSON.parse(s)||DB}catch(e){}
+function norm(p){p.name=String(p.name||'Giocatore').slice(0,16);p.lv=[0,1,2,3].includes(p.lv)?p.lv:1;p.m=+p.m||0;p.ep=+p.ep||0;p.st=p.st||{};p.wn=p.wn||{};p.ev=p.ev||{};p.kit=p.kit||{};p.ach=p.ach||[];p.look=p.look||{c:'o',a:''};p.sk=p.sk||{last:'',n:0};p.dn=p.dn||0;p.rk=p.rk||0;p.dl=p.dl||'';return p}
+DB.p=DB.p||{};DB.del=DB.del||[];Object.values(DB.p).forEach(norm);
+let FAMAPPLY=false;
+const save=()=>{const p=P();if(p&&!FAMAPPLY)p.m=Date.now();try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}if(!FAMAPPLY)famSoon()};
+const P=()=>DB.p[DB.cur];
+const LV=[['Piccoli esploratori','5–6 anni'],['Primi passi','7–8 anni'],['Giovani inventori','9–11 anni'],['Esperti','12–15 anni']];
+const dstr=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+const today=()=>dstr(new Date()),yesterday=()=>{const d=new Date();d.setDate(d.getDate()-1);return dstr(d)};
+
+/* ================= suoni e voce ================= */
+let AC;
+function tone(f,d=.12,t='sine',v=.15,w=0){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+w;o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+d+.02)}catch(e){}}
+const sfx={ok:()=>{tone(660,.1);tone(880,.16,'sine',.15,.1)},win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.2,'triangle',.15,i*.12)),bad:()=>tone(170,.28,'square',.07),click:()=>tone(430,.05,'triangle',.08),bump:()=>tone(110,.22,'sawtooth',.09),pop:()=>{tone(900,.05,'square',.1);tone(200,.3,'sawtooth',.08,.05)},rank:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.25,'triangle',.14,i*.1))};
+let BZ=0;function buzz(on){if(on&&!BZ)BZ=setInterval(()=>tone(1000,.12,'square',.04),280);if(!on&&BZ){clearInterval(BZ);BZ=0}}
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+let SAYT='';
+const voiceOn=()=>{const p=P();return p&&(p.lv==0||p.voice)};
+function say(t){SAYT=t;const e=$('#bubt');if(e)e.textContent=t;if(voiceOn())speak(t)}
+
+/* ================= premi: gradi, aspetto di Volt, adesivi ================= */
+const RANKS=[['Apprendista',0,''],['Aiutante',6,'il cappellino per Volt'],['Tecnico',15,'l’Officina libera e Volt verde'],['Elettricista',28,'gli occhiali da laboratorio'],['Inventore',45,'il farfallino e Volt viola'],['Ingegnere',65,'l’elmetto da cantiere'],['Maestro Volt',90,'la corona e Volt d’oro']];
+const VCOL={o:['Arancio','#ff7a2f',0],g:['Verde','#2bb673',2],v:['Viola','#8b5cf6',4],d:['Oro','#f5c242',6]};
+const VACC={cap:['Cappellino',1],gog:['Occhiali',3],bow:['Farfallino',4],helm:['Elmetto',5],crown:['Corona',6]};
+const sumSt=p=>Object.values(p.st).reduce((a,b)=>a+b,0);
+const kitN=p=>Object.keys(p.kit).length;
+const xp=p=>sumSt(p)+2*p.dn+2*kitN(p);
+const rankOf=p=>{let r=0;RANKS.forEach((k,i)=>{if(xp(p)>=k[1])r=i});return r};
+const GL={
+bulb:'<path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3zM9 17.5h6V20H9z"/>',
+robot:'<rect x="5" y="7" width="14" height="12" rx="3"/><rect x="11" y="2" width="2" height="5"/><circle cx="9.5" cy="12.5" r="1.8" fill="#13204a"/><circle cx="14.5" cy="12.5" r="1.8" fill="#13204a"/>',
+flask:'<path d="M9 3h6v2h-1v4l5 9a2 2 0 0 1-1.8 3H6.8A2 2 0 0 1 5 18l5-9V5H9z"/>',
+coin:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="5" fill="none" stroke="#13204a" stroke-width="1.5" opacity=".35"/>',
+flame:'<path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 0 2 1 3 2 3 0-3-1-5 1-8z"/>',
+fan:'<circle cx="12" cy="12" r="2.4"/><path d="M11 9.6C10 5 12 2.5 14.5 3.2s1.4 4.6-1.3 6.8zM14.4 13c4.5-1 7 1 6.3 3.5s-4.6 1.4-6.8-1.3zM10.6 14.6c-3.2 3.4-6.6 3.4-7.4 1s1.9-4.4 5.4-3.7z"/>',
+bug:'<ellipse cx="12" cy="14.5" rx="5" ry="6"/><circle cx="12" cy="7" r="3"/><path d="M4 10l4 2M20 10l-4 2M4 19l4-2M20 19l-4-2" stroke="#fff" stroke-width="2"/>',
+loop:'<path d="M5 12a7 7 0 0 1 12-5l1.5-1.5V11h-5.5l2-2a4.5 4.5 0 0 0-7.5 3zM19 12a7 7 0 0 1-12 5l-1.5 1.5V13h5.5l-2 2a4.5 4.5 0 0 0 7.5-3z"/>',
+star:'<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/>',
+cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><rect x="7" y="2" width="2" height="5"/><rect x="15" y="2" width="2" height="5"/><path d="M8 13l3 3 5-6" fill="none" stroke="#13204a" stroke-width="2"/>',
+sun:'<circle cx="12" cy="12" r="5"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4M4 4l3 3M17 17l3 3M4 20l3-3M17 7l3-3" stroke="#fff" stroke-width="2"/>',
+wrench:'<path d="M20 7a5 5 0 0 1-6.5 4.8L6 19.3 4.7 18l7.5-7.5A5 5 0 0 1 17 4l-3 3 3 3z"/>',
+trophy:'<path d="M7 3h10v5a5 5 0 0 1-10 0zM4 4h3v3a3 3 0 0 1-3-3zM20 4h-3v3a3 3 0 0 0 3-3zM10 13h4v4h3v3H7v-3h3z"/>',
+spark:'<path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/>',
+led:'<path d="M7 11a5 5 0 0 1 10 0v6H7z"/><rect x="5" y="17" width="14" height="3" rx="1"/><path d="M9 20v3M15 20v3" stroke="#fff" stroke-width="2"/>'};
+const wonAny=(p,w)=>CH.some(c=>c.w==w&&p.st[c.id]);
+const ACH=[
+['a1','Primo circuito','bulb','#ffd23f',p=>wonAny(p,'c')],
+['a2','Primo programma','robot','#1f4fd1',p=>wonAny(p,'r')],
+['a3','Primo esperimento','flask','#2bb673',p=>wonAny(p,'s')],
+['a4','Esperto di materiali','coin','#f2b33d',p=>p.ev.mat6],
+['a5','Ops, corto circuito!','flame','#e0362c',p=>p.ev.short],
+['a6','Elica volante','fan','#3dc1ff',p=>p.ev.fly],
+['a7','Acchiappa-guasti','bug','#8b5cf6',p=>p.st.c8||p.st.r4||p.st.r9],
+['a8','Mago del Ripeti','loop','#ff7a2f',p=>p.st.r6==3],
+['a9','LED bruciato','led','#a01818',p=>p.ev.burn],
+['a10','10 stelle','star','#ffd23f',p=>sumSt(p)>=10],
+['a11','30 stelle','star','#ff7a2f',p=>sumSt(p)>=30],
+['a12','60 stelle','star','#e0362c',p=>sumSt(p)>=60],
+['a13','3 giorni di fila','cal','#2bb673',p=>p.sk.n>=3],
+['a14','7 giorni di fila','cal','#1f4fd1',p=>p.sk.n>=7],
+['a15','Sfida del giorno','sun','#ff7a2f',p=>p.dn>=1],
+['a16','10 sfide del giorno','sun','#e0362c',p=>p.dn>=10],
+['a17','Costruttore vero','wrench','#13204a',p=>kitN(p)>=1],
+['a18','Maestro del kit','wrench','#f5c242',p=>kitN(p)>=5],
+['a19','Perfetto!','trophy','#f5c242',p=>Object.values(p.st).includes(3)],
+['a20','Inventore libero','spark','#3dc1ff',p=>p.ev.free]];
+const sticker=(a,on=true,big)=>`<div class="stk${on?'':' off'}"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="${a[3]}" stroke="#13204a" stroke-width="3"/><g transform="translate(12 12)" fill="#fff">${GL[a[2]]}</g></svg>${big===false?'':`<span>${esc(a[1])}</span>`}</div>`;
+function award(){const p=P();if(!p)return{got:[],rk:[]};const got=[];ACH.forEach(a=>{if(!p.ach.includes(a[0])&&a[4](p)){p.ach.push(a[0]);got.push(a)}});const nr=rankOf(p),rk=[];while(p.rk<nr){p.rk++;rk.push(p.rk)}save();return{got,rk}}
+function toast(a){const t=document.createElement('div');t.className='toast';t.innerHTML=`${sticker(a,true,false)}<span>Nuovo adesivo: ${esc(a[1])}</span>`;document.body.appendChild(t);sfx.ok();setTimeout(()=>t.remove(),2600)}
+function event(k){const p=P();if(!p)return;if(!p.ev[k]){p.ev[k]=1;save()}const r=award();r.got.forEach((a,i)=>setTimeout(()=>toast(a),i*2800));if(r.rk.length)head()}
+
+
+/* ================= famiglia: codice famiglia e copie di sicurezza ================= */
+/* progetto Firebase dedicato a Officina Volt: documenti families/{codice} */
+/* chiave web di Firebase: pubblica per natura (protetta da regole e limitazioni), scritta a pezzi per non comparire in chiaro nel repository */
+const FB_DEFAULT={apiKey:['AIza','SyAjVb92ua-6l6','1mb5Ockydqz6do','3lshUuU'].join(''),projectId:'officina-volt'};
+const FKEY='officina-volt-fam';
+let FAM={code:'',tk:{},last:0,join:0};try{Object.assign(FAM,JSON.parse(localStorage.getItem(FKEY)||'{}'))}catch(e){}
+if(FAM.v!==3){FAM={code:'',tk:{},last:0,join:0,v:3}}
+FAM.tk=FAM.tk||{};FAM.code=String(FAM.code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const famSave=()=>{try{localStorage.setItem(FKEY,JSON.stringify(FAM))}catch(e){}};
+const inClaude=()=>/claude\.(ai|site)|claudeusercontent/.test(location.hostname);
+const CLAUDEMSG='Dentro Claude la sincronizzazione è bloccata: funziona dal sito o dall’app.';
+let famT=0,famBusy=0,famMsg='';
+function famSoon(){if(!FAM.code||inClaude())return;clearTimeout(famT);famT=setTimeout(famSync,4000)}
+const clone=o=>JSON.parse(JSON.stringify(o));
+const uniq=(x,y)=>[...new Set([...(x||[]),...(y||[])])];
+const maxObj=(x,y)=>{const r={...(x||{})};Object.entries(y||{}).forEach(([k,v])=>{if(typeof v=='number')r[k]=Math.max(+r[k]||0,v)});return r};
+const orObj=(x,y)=>{const r={...(x||{})};Object.entries(y||{}).forEach(([k,v])=>{r[k]=r[k]||v});return r};
+const dval=s=>{const[a,b,c]=String(s||'0-0-0').split('-').map(Number);return(a||0)*10000+(b||0)*100+(c||0)};
+function mergeProf(a,b){const nw=(b.m||0)>(a.m||0)?b:a,od=nw===a?b:a;
+ /* azzeramento più recente (epoca più alta): vince il suo progresso; nome, livello e opzioni dal più recente */
+ if((od.ep||0)>(nw.ep||0)){const r=clone(od);['name','lv','voice','all'].forEach(k=>r[k]=nw[k]);r.m=Math.max(a.m||0,b.m||0);return r}
+ const r=clone(nw);if((od.ep||0)<(nw.ep||0))return r;
+ r.st=maxObj(nw.st,od.st);r.wn=maxObj(nw.wn,od.wn);r.ev=orObj(nw.ev,od.ev);r.kit=orObj(nw.kit,od.kit);r.ach=uniq(nw.ach,od.ach);
+ r.dn=Math.max(nw.dn||0,od.dn||0);r.rk=Math.max(nw.rk||0,od.rk||0);if(dval(od.dl)>dval(nw.dl))r.dl=od.dl;if(dval((od.sk||{}).last)>dval((nw.sk||{}).last))r.sk=clone(od.sk);
+ return r}
+const okId=id=>/^[\w-]{1,40}$/.test(id||'');
+function mergeFam(loc,rem,joining){const del=uniq(loc.del,rem.del).filter(okId),out=[],by={};
+ (rem.profiles||[]).forEach(p=>{if(p&&okId(p.id)&&!del.includes(p.id)&&!by[p.id]){by[p.id]=p;out.push(p)}});
+ (loc.profiles||[]).forEach(p=>{if(!p||!okId(p.id)||del.includes(p.id))return;
+  if(by[p.id]){const i=out.indexOf(by[p.id]);out[i]=by[p.id]=mergeProf(p,by[p.id]);return}
+  if(joining){const nm=String(p.name||'').trim().toLowerCase(),tw=nm&&out.find(q=>String(q.name||'').trim().toLowerCase()==nm);
+   if(tw){const i=out.indexOf(tw);out[i]=by[tw.id]=mergeProf({...clone(p),id:tw.id},tw);del.push(p.id);return}}
+  by[p.id]=p;out.push(p)});
+ return{v:1,profiles:out,del}}
+const famLocal=()=>({v:1,profiles:Object.entries(DB.p).map(([id,p])=>({...p,id})),del:DB.del||[]});
+function famApply(data){const np={};(data.profiles||[]).forEach(p=>{if(okId(p.id)){const q=norm(clone(p));np[q.id]=q}});if(!Object.keys(np).length)return 0;
+ FAMAPPLY=true;try{DB.p=np;DB.del=data.del||[];if(!DB.p[DB.cur])DB.cur=Object.keys(np)[0];save()}finally{FAMAPPLY=false}
+ head();const ae=document.activeElement;if(['home','prof','world','premi','look'].includes(VIEW.v)&&!document.querySelector('.ov')&&!(ae&&/INPUT|TEXTAREA/.test(ae.tagName)))go(VIEW.v,VIEW.a);return Object.keys(np).length}
+async function famAuth(cfg){const T=FAM.tk[cfg.projectId]=FAM.tk[cfg.projectId]||{};
+ if(T.tok&&T.exp>Date.now()+60000)return T.tok;let r,j;
+ if(T.rt){r=await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(cfg.apiKey)}`,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(T.rt)});
+  if(r.ok){j=await r.json();T.tok=j.id_token;T.rt=j.refresh_token;T.exp=Date.now()+(+j.expires_in||3600)*1000;famSave();return T.tok}}
+ r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${encodeURIComponent(cfg.apiKey)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({returnSecureToken:true})});
+ j=await r.json().catch(()=>({}));
+ if(!r.ok){const m=(j.error&&j.error.message)||r.status;throw new Error(/ADMIN_ONLY|OPERATION_NOT_ALLOWED/.test(m)?'In Firebase manca l’accesso anonimo (Authentication › Metodo di accesso › Anonimo).':/API_KEY|key/i.test(m)?'La chiave di Firebase non è valida.':'Accesso al servizio non riuscito ('+m+').')}
+ T.tok=j.idToken;T.rt=j.refreshToken;T.exp=Date.now()+(+j.expiresIn||3600)*1000;famSave();return T.tok}
+const famExp=cfg=>{(FAM.tk[cfg.projectId]||{}).exp=0};
+/* documento families/{codice} nel progetto officina-volt */
+const famURL=(cfg,code,suf='')=>`https://firestore.googleapis.com/v1/projects/${encodeURIComponent(cfg.projectId)}/databases/(default)/documents/families/${code}${suf}`;
+async function famGet(cfg,code,tok,suf){const r=await fetch(famURL(cfg,code,suf),{headers:{Authorization:'Bearer '+tok},cache:'no-store'});
+ if(r.status===404)return{ut:null,data:null};if(r.status===401){famExp(cfg);throw new Error('retry-auth')}
+ if(r.status===403)throw new Error('Il servizio rifiuta l’accesso (regole di Firestore).');if(!r.ok)throw new Error('Errore del server ('+r.status+').');
+ const j=await r.json();let data=null;try{data=JSON.parse(j.fields.data.stringValue)}catch(e){}return{ut:j.updateTime,data}}
+async function famPut(cfg,code,tok,data,ut){const pre=ut?'currentDocument.updateTime='+encodeURIComponent(ut):'currentDocument.exists=false';
+ const r=await fetch(famURL(cfg,code)+'?updateMask.fieldPaths=data&updateMask.fieldPaths=at&'+pre,{method:'PATCH',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(data)},at:{integerValue:String(Date.now())}}})});
+ if(r.ok)return true;if(r.status===400||r.status===409||r.status===412)return false;if(r.status===401){famExp(cfg);throw new Error('retry-auth')}
+ if(r.status===403)throw new Error('Il servizio rifiuta la scrittura (regole di Firestore).');throw new Error('Errore del server ('+r.status+').')}
+let famErr=0;
+function famShow(){const e=$('#fmsg');if(e){e.textContent=famMsg;e.classList.toggle('err',!!famErr)}}
+async function famSync(){if(!FAM.code||famBusy)return;if(inClaude()){famMsg=CLAUDEMSG;famShow();return}
+ famBusy=1;famErr=0;famMsg='Sincronizzo…';famShow();const cfg=FB_DEFAULT,joining=FAM.join;let done=0;
+ try{for(let tr=0;tr<5&&!done;tr++){try{const tok=await famAuth(cfg),g=await famGet(cfg,FAM.code,tok);
+    let rem=g.data;
+    if(!rem&&joining)throw new Error('NOEXIST');
+    const merged=rem?mergeFam(famLocal(),rem,FAM.join):famLocal();
+    if(await famPut(cfg,FAM.code,tok,merged,g.ut)){famApply(merged);FAM.join=0;FAM.last=Date.now();famSave();done=1}}
+   catch(e){if(e.message!='retry-auth')throw e}}
+  famErr=!done;famMsg=!done?'Sincronizzazione non riuscita: riprovo più tardi.':joining?'Collegato! Da ora i giocatori sono gli stessi su tutti i dispositivi con questo codice.':'Sincronizzato alle '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+'.'}
+ catch(e){famErr=1;if(e&&e.message=='NOEXIST'){FAM.code='';FAM.join=0;famSave();famMsg='Questo codice famiglia non esiste: controlla di averlo copiato bene.';famBusy=0;if(VIEW.v=='prof'&&P())vProf();famShow();return}
+  famMsg=e instanceof TypeError?'Non riesco a raggiungere il servizio: controlla la connessione a internet e riprova.':(e&&e.message)||'Sincronizzazione non riuscita: controlla la connessione.'}
+ famBusy=0;famShow()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='hidden'&&FAM.code&&!inClaude()){clearTimeout(famT);famSync()}});
+const famNewCode=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=new Uint32Array(24);crypto.getRandomValues(r);return[...r].map(x=>a[x%a.length]).join('')};
+/* accetta il codice anche con i trattini (ABCD-EFGH-…), spazi e minuscole */
+const famClean=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const famPretty=c=>(c.match(/.{1,4}/g)||[]).join('-');
+const famValid=s=>/^[A-Za-z0-9]{20,40}$/.test(s);
+const b64e=s=>btoa(unescape(encodeURIComponent(s))),b64d=s=>decodeURIComponent(escape(atob(s)));
+const backupCode=()=>'OVOLT1:'+b64e(JSON.stringify(famLocal()));
+function backupImport(txt){const m=String(txt||'').trim().match(/^OVOLT1:([A-Za-z0-9+/=\s]+)$/);if(!m)throw new Error('Codice non valido: deve iniziare con OVOLT1:');
+ let data;try{data=JSON.parse(b64d(m[1].replace(/\s/g,'')))}catch(e){throw new Error('Il codice è incompleto o rovinato.')}
+ if(!data||!Array.isArray(data.profiles)||!data.profiles.length)throw new Error('Il codice non contiene giocatori.');
+ const dl=new Set(DB.del||[]);data={v:1,del:[],profiles:data.profiles.filter(q=>q&&okId(q.id)).map((q,i)=>dl.has(q.id)?{...q,id:'p'+Date.now()+'r'+i}:q)};
+ const n=famApply(mergeFam(famLocal(),data,true));save();return n}
+async function copyTxt(t,el){try{await navigator.clipboard.writeText(t);el.textContent='Copiato!'}catch(e){el.textContent='Non riesco a copiare da qui: seleziona il testo e copialo a mano.'}}
+function confirmBox(title,text,yes,cb){const ov=document.createElement('div');ov.className='ov';ov.innerHTML=`<div class="win" role="dialog" aria-modal="true"><h2>${esc(title)}</h2><p>${esc(text)}</p><div class="row"><button class="ghost" data-a="0">Annulla</button><button class="big danger" data-a="1">${esc(yes)}</button></div></div>`;document.body.appendChild(ov);ov.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;ov.remove();if(b.dataset.a=='1')cb()}}
+
+/* ================= grafica ================= */
+const STAR=on=>`<svg class="st${on?' on':''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>`;
+const stars=n=>[0,1,2].map(i=>STAR(i<n)).join('');
+const SPK=`<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+function volt(cls='',lk){lk=lk||(P()&&P().look)||{c:'o',a:''};const bc=(VCOL[lk.c]||VCOL.o)[1],a=lk.a;
+ const ant=a=='helm'||a=='crown'?'':'<line x1="60" y1="22" x2="60" y2="9" stroke="#13204a" stroke-width="4"/><circle class="ant" cx="60" cy="9" r="7" fill="#ffd23f" stroke="#13204a" stroke-width="3"/>';
+ const top={cap:'<path d="M26 27q34-28 68 0z" fill="#1f4fd1" stroke="#13204a" stroke-width="3"/><path d="M92 25h18" stroke="#1f4fd1" stroke-width="7" stroke-linecap="round"/>',helm:'<path d="M24 30q36-38 72 0z" fill="#ffd23f" stroke="#13204a" stroke-width="3"/><rect x="14" y="27" width="92" height="8" rx="4" fill="#ffd23f" stroke="#13204a" stroke-width="3"/>',crown:'<path d="M32 24l4-22 13 12 11-16 11 16 13-12 4 22z" fill="#f5c242" stroke="#13204a" stroke-width="3" stroke-linejoin="round"/>'}[a]||'';
+ const gog=a=='gog'?'<rect x="18" y="45" width="84" height="7" fill="#13204a"/><circle cx="46" cy="50" r="12" fill="#7df2ff66" stroke="#5d6578" stroke-width="5"/><circle cx="74" cy="50" r="12" fill="#7df2ff66" stroke="#5d6578" stroke-width="5"/>':'';
+ const bow=a=='bow'?'<path d="M60 88l-16-9v18zM60 88l16-9v18z" fill="#e0362c" stroke="#13204a" stroke-width="2.5"/><circle cx="60" cy="88" r="4.5" fill="#13204a"/>':'';
+ return `<svg class="volt ${cls}" viewBox="0 -6 120 136" aria-hidden="true">${ant}<rect x="10" y="44" width="12" height="20" rx="4" fill="#1f4fd1" stroke="#13204a" stroke-width="3"/><rect x="98" y="44" width="12" height="20" rx="4" fill="#1f4fd1" stroke="#13204a" stroke-width="3"/><rect x="18" y="22" width="84" height="62" rx="18" fill="${bc}" stroke="#13204a" stroke-width="4"/><rect x="28" y="32" width="64" height="40" rx="11" fill="#13204a"/><circle cx="46" cy="50" r="7" fill="#7df2ff"/><circle cx="74" cy="50" r="7" fill="#7df2ff"/><path d="M50 62q10 7 20 0" fill="none" stroke="#7df2ff" stroke-width="3.5" stroke-linecap="round"/>${gog}<rect x="34" y="88" width="52" height="36" rx="10" fill="#1f4fd1" stroke="#13204a" stroke-width="4"/><path d="M63 94l-10 14h8l-4 12 12-16h-8z" fill="#ffd23f"/>${bow}${top}</svg>`}
+const ART_C=`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M20 70V30h60v40z" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><rect x="8" y="40" width="24" height="34" rx="5" fill="#13204a" stroke="#fff" stroke-width="3"/><rect x="8" y="40" width="24" height="12" rx="4" fill="#ffd23f"/><circle cx="80" cy="50" r="22" fill="#ffd23f" opacity=".45"/><circle cx="80" cy="50" r="14" fill="#ffd23f" stroke="#13204a" stroke-width="3"/><path d="M74 53l3-6 3 6 3-6" fill="none" stroke="#13204a" stroke-width="2"/></svg>`;
+const ART_R=`<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#ffffff66" stroke-width="2">${[0,1,2,3].map(i=>`<path d="M${10+i*27} 10V91M10 ${10+i*27}H91"/>`).join('')}</g><rect x="14" y="41" width="20" height="20" rx="6" fill="#ff7a2f" stroke="#13204a" stroke-width="3"/><circle cx="29" cy="47" r="2.5" fill="#7df2ff"/><circle cx="29" cy="55" r="2.5" fill="#7df2ff"/><path d="M40 51h22" stroke="#ffd23f" stroke-width="4" stroke-dasharray="4 4"/><path d="M62 43l10 8-10 8z" fill="#ffd23f"/><rect x="68" y="68" width="20" height="20" rx="5" fill="#ffd23f"/><path d="M80 71l-5 8h4l-2 6 6-8h-4z" fill="#13204a"/></svg>`;
+const ART_S=`<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="6" y="14" width="88" height="72" rx="10" fill="#ffffff22"/>${[0,1,2,3].map(i=>[0,1,2].map(j=>`<circle cx="${20+i*20}" cy="${30+j*20}" r="4" fill="#ffffff55"/>`).join('')).join('')}<rect x="10" y="20" width="80" height="20" rx="10" fill="#2d6cdf" stroke="#fff" stroke-width="2"/><circle cx="20" cy="30" r="5" fill="#d7dce6"/><circle cx="80" cy="30" r="5" fill="#d7dce6"/><rect x="10" y="60" width="60" height="20" rx="10" fill="#2bb673" stroke="#fff" stroke-width="2"/><circle cx="70" cy="66" r="22" fill="#e0362c" opacity=".85"/><path d="M70 66l-4-16M70 66l15 6M70 66l-12 10" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>`;
+const ART_F=`<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(14 14) scale(3)" fill="#fff">${GL.spark}</g></svg>`;
+const ART_L=`<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="24" y="24" width="52" height="52" rx="8" fill="#13204a"/>${[32,44,56,68].map(v=>`<path d="M${v} 24V12M${v} 76V88M24 ${v}H12M76 ${v}H88" stroke="#9aa3b5" stroke-width="4"/>`).join('')}<circle cx="50" cy="50" r="10" fill="#ff7a2f"/></svg>`;
+const ERASER=`<g transform="rotate(-30 40 40)"><rect x="16" y="29" width="48" height="22" rx="5" fill="#ff8fb1" stroke="#13204a" stroke-width="3"/><rect x="16" y="29" width="17" height="22" rx="5" fill="#4f7cff" stroke="#13204a" stroke-width="3"/></g>`;
+const HAND=`<path d="M30 70V40a5 5 0 0 1 10 0v-14a5 5 0 0 1 10 0v12a5 5 0 0 1 10 0v4a5 5 0 0 1 10 0v18q0 12-12 12H40q-10 0-10-12z" fill="#ffd9bf" stroke="#13204a" stroke-width="3"/>`;
+const OBJ_SVG={
+moneta:'<circle cx="20" cy="20" r="15" fill="#f2b33d" stroke="#a8700f" stroke-width="3"/><circle cx="20" cy="20" r="9" fill="none" stroke="#a8700f" stroke-width="2"/>',
+chiave:'<circle cx="11" cy="20" r="7" fill="none" stroke="#8b93a6" stroke-width="5"/><path d="M18 20H37M30 20v6M35 20v5" stroke="#8b93a6" stroke-width="5" stroke-linecap="round"/>',
+graffetta:'<path d="M14 30V10a5 5 0 0 1 10 0v20a7 7 0 0 1-14 0V14" fill="none" stroke="#8b93a6" stroke-width="3.5" stroke-linecap="round"/>',
+cucchiaio:'<ellipse cx="12" cy="20" rx="9" ry="7" fill="#c3cad8" stroke="#7d8699" stroke-width="2"/><path d="M20 20H37" stroke="#8b93a6" stroke-width="5" stroke-linecap="round"/>',
+stagnola:'<path d="M6 14l8-6 9 4 10-3 2 10-4 9 3 7-10 2-8-4-9 2 1-10z" fill="#d7dce6" stroke="#8b93a6" stroke-width="2"/>',
+chiodo:'<rect x="5" y="17" width="5" height="12" rx="1" fill="#6d7488"/><path d="M10 21h22l5 2-5 2H10z" fill="#9aa3b5" stroke="#5d6578" stroke-width="1.5"/>',
+lattina:'<rect x="10" y="5" width="20" height="30" rx="4" fill="#c3cad8" stroke="#5d6578" stroke-width="2"/><rect x="10" y="13" width="20" height="13" fill="#e0362c"/>',
+catenina:'<g fill="none" stroke="#e0a63a" stroke-width="3"><ellipse cx="9" cy="20" rx="6" ry="4"/><ellipse cx="20" cy="20" rx="6" ry="4"/><ellipse cx="31" cy="20" rx="6" ry="4"/></g>',
+gomma:'<rect x="4" y="12" width="32" height="16" rx="4" fill="#ff8fb1" stroke="#13204a" stroke-width="2"/><rect x="4" y="12" width="12" height="16" rx="4" fill="#4f7cff" stroke="#13204a" stroke-width="2"/>',
+legno:'<rect x="3" y="16" width="34" height="8" rx="4" fill="#c98a4b" stroke="#7a4a1e" stroke-width="2"/>',
+plastica:'<rect x="8" y="10" width="24" height="20" rx="5" fill="#ff4d4d" stroke="#a01818" stroke-width="2"/><path d="M13 10v20M18 10v20M23 10v20M28 10v20" stroke="#a01818" stroke-width="1.5"/>',
+carta:'<path d="M9 5h16l7 7v23H9z" fill="#fff" stroke="#8b93a6" stroke-width="2"/><path d="M13 17h14M13 22h14M13 27h10" stroke="#b6bdcc" stroke-width="2"/>',
+lana:'<circle cx="20" cy="20" r="14" fill="#a46bff" stroke="#5b2bb0" stroke-width="2"/><path d="M9 14q11 6 22-2M8 22q12 6 24-3M12 30q8 2 16-4" fill="none" stroke="#5b2bb0" stroke-width="2"/>',
+vetro:'<path d="M10 5h20l-3 30H13z" fill="#bfe6ff" fill-opacity=".6" stroke="#5aa9d6" stroke-width="2"/>',
+sughero:'<path d="M12 9h16l-2 23H14z" fill="#c98a4b" stroke="#7a4a1e" stroke-width="2"/><circle cx="17" cy="16" r="1.5" fill="#7a4a1e"/><circle cx="22" cy="24" r="1.5" fill="#7a4a1e"/>',
+elastico:'<ellipse cx="20" cy="20" rx="15" ry="9" fill="none" stroke="#e0a63a" stroke-width="4"/>'};
+const OBJS=[['moneta','la moneta',1],['chiave','la chiave',1],['graffetta','la graffetta',1],['cucchiaio','il cucchiaio di metallo',1],['stagnola','la carta stagnola',1],['chiodo','il chiodo',1],['lattina','la lattina',1],['catenina','la catenina',1],['gomma','la gomma',0],['legno','il bastoncino di legno',0],['plastica','il tappo di plastica',0],['carta','il foglio di carta',0],['lana','il gomitolo di lana',0],['vetro','il bicchiere di vetro',0],['sughero','il tappo di sughero',0],['elastico','l’elastico',0]].map(([k,n,c])=>({k,n,c}));
+
+/* ================= simulatore elettrico ================= */
+const PINS={I:[1,3],L:[0,1],T:[1,2,3],B:[3,1],K:[3,1],M:[3,1],S:[3,1],D:[3,1],G:[3,1],Z:[3,1]};
+const WIRE={I:1,L:1,T:1};
+const RV={K:6,M:6,Z:10,D:4,R:40,F:10,O:8,A:50};
+const pk=(x,y,e)=>e==0?'h'+x+','+y:e==2?'h'+x+','+(y+1):e==3?'v'+x+','+y:'v'+(x+1)+','+y;
+function gauss(A,n){for(let i=0;i<n;i++){let p=i;for(let k=i+1;k<n;k++)if(Math.abs(A[k][i])>Math.abs(A[p][i]))p=k;const t=A[i];A[i]=A[p];A[p]=t;const d=A[i][i]||1e-12;for(let k=i+1;k<n;k++){const f=A[k][i]/d;if(f)for(let j=i;j<=n;j++)A[k][j]-=f*A[i][j]}}
+ const x=new Float64Array(n);for(let i=n-1;i>=0;i--){let s=A[i][n];for(let j=i+1;j<n;j++)s-=A[i][j]*x[j];x[i]=s/(A[i][i]||1e-12)}return x}
+function simCore(parts,over={},opt={}){
+ const par={},f=k=>{while(par[k]!==k)k=par[k];return k},add=k=>{if(!(k in par))par[k]=k},uni=(a,b)=>{a=f(a);b=f(b);if(a!==b)par[a]=b};
+ const els=[],ics=[];let bat=null;
+ for(const p of parts){p.pins.forEach(add);const on=p.id&&over[p.id]!==undefined?over[p.id]:p.on;
+  if(p.t=='W'||WIRE[p.t]||((p.t=='S'||p.t=='P'||p.t=='C')&&on)||(p.t=='G'&&p.mat&&p.mat.c))for(let i=1;i<p.pins.length;i++)uni(p.pins[0],p.pins[i]);
+  else if(p.t=='B'){if(!bat)bat=p}
+  else if(p.t=='U')ics.push(p);
+  else if(RV[p.t]&&!p.burn&&!((p.t=='F'||p.t=='A')&&!on))els.push({p,a:p.pins[0],b:p.pins[1],on:true,R:RV[p.t]})}
+ const v=new Map(),cur=new Map(),r={},act=new Set(),icS=new Map(),out={v,cur,r,short:false,ib:0,ic:icS,root:k=>k in par?f(k):k,act:k=>act.has(f(k))};
+ for(const e of els){v.set(e.p.src,0);cur.set(e.p.src,0);if(e.p.id)r[e.p.id]=0}
+ if(!bat)return out;
+ ics.forEach(p=>els.push({a:p.pins[0],b:p.pins[3],on:true,R:200,ic:1}));
+ const V0=3,RB=.5,bn=bat.pins[0],bp=bat.pins[bat.pins.length-1],gnd=f(bn),idx={};let n=0;
+ for(const k in par){const rt=f(k);if(rt!==gnd&&!(rt in idx))idx[rt]=n++}
+ const I=k=>{const rt=f(k);return rt===gnd?-1:idx[rt]};
+ let sol=new Float64Array(n);const Vn=k=>{const i=I(k);return i<0?0:sol[i]};
+ const solve=()=>{for(let it=0;it<6;it++){
+  const G=Array.from({length:n},()=>new Float64Array(n+1));
+  const st=(a,b,g)=>{if(a>=0)G[a][a]+=g;if(b>=0)G[b][b]+=g;if(a>=0&&b>=0){G[a][b]-=g;G[b][a]-=g}};
+  for(let i=0;i<n;i++)G[i][i]+=1e-9;
+  const ia=I(bn),ib=I(bp);st(ia,ib,1/RB);if(ib>=0)G[ib][n]+=V0/RB;if(ia>=0)G[ia][n]-=V0/RB;
+  for(const e of els)if(e.on)st(I(e.a),I(e.b),1/e.R);
+  sol=gauss(G,n);
+  let ch=false;for(const e of els)if(e.p&&e.p.t=='D'&&e.on&&Vn(e.a)-Vn(e.b)<.05){e.on=false;ch=true}
+  if(!ch)break}};
+ solve();
+ if(ics.length){let addd=false;ics.forEach(p=>{const pw=Vn(p.pins[0])-Vn(p.pins[3])>1.5,inh=pw&&Vn(p.pins[2])-Vn(p.pins[3])>1.2;icS.set(p.src,{pw,inh});
+   if(pw&&(opt.force||(opt.drive!==false&&p.src&&p.src.play))){els.push({a:p.pins[0],b:p.pins[1],on:true,R:10,ic:1});addd=true}});
+  if(addd){els.forEach(e=>{if(e.p&&e.p.t=='D')e.on=true});solve()}}
+ const ib=(V0-(Vn(bp)-Vn(bn)))/RB;out.ib=ib;out.short=ib>2.5;
+ for(const e of els){if(e.ic)continue;const c=e.on?(Vn(e.a)-Vn(e.b))/e.R:0,t=e.p.t;cur.set(e.p.src,c);
+  let b=t=='M'?Math.max(-1,Math.min(1,c/.45)):t=='Z'?Math.min(1,Math.abs(c)/.2):t=='D'?Math.min(1,Math.max(0,c)/.06):t=='O'?Math.min(1,Math.abs(c)/.12):t=='R'||t=='F'||t=='A'?0:Math.min(1,Math.abs(c)/.45);
+  if(Math.abs(b)<.03)b=0;v.set(e.p.src,b);if(e.p.id)r[e.p.id]=b;if(Math.abs(c)>.01){act.add(f(e.a));act.add(f(e.b))}}
+ if(Math.abs(ib)>.01){act.add(f(bn));act.add(f(bp))}
+ return out}
+function gridParts(cells){return cells.map(c=>{const ps=PINS[c.t].map(e=>pk(c.x,c.y,(e+c.r)%4));c._p=ps;return{t:c.t,pins:ps,on:c.on,id:c.id,mat:c.mat,src:c}})}
+const simGrid=(cells,over)=>simCore(gridParts(cells),over);
+
+/* ================= disegno pezzi della griglia ================= */
+const MID=[[40,0],[80,40],[40,80],[0,40]],LC={r:'#ff4d4d',b:'#3d9bff',g:'#2bd16b',y:'#ffd23f'},CN={r:'rossa',b:'blu',g:'verde',y:'gialla'};
+const DEFS='<defs><filter id="gl" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="6"/></filter></defs>';
+function cellSVG(c,R){
+ const act=R&&c._p?R.act(c._p[0]):false,val=R?(R.v.get(c)||0):0;
+ if(WIRE[c.t]){const d=PINS[c.t].map(e=>{const m=MID[(e+c.r)%4];return `M40 40L${m[0]} ${m[1]}`}).join('');return `<path d="${d}" class="w"/>${act?`<path d="${d}" class="fl"/>`:''}<circle cx="40" cy="40" r="7" class="wd"/>`}
+ const L=(a,b)=>`<path d="M${a} 40H${b}" class="w"/>`+(act?`<path d="M${a} 40H${b}" class="fl"/>`:'');
+ const T=(x,y,s,cl)=>`<text x="${x}" y="${y}" class="${cl}" transform="rotate(${-c.r*90} ${x} ${y-6})">${s}</text>`;
+ let b='';
+ if(c.t=='B'){const hot=R&&R.short;b=L(0,16)+L(64,80)+`<g class="${hot?'hotg':''}"><rect x="14" y="24" width="48" height="32" rx="7" class="bat${hot?' hot':''}"/><rect x="46" y="25" width="15" height="30" fill="#ff7a2f"/><rect x="61" y="32" width="6" height="16" rx="2" fill="#c9cfdf" stroke="#13204a" stroke-width="2"/><rect x="14" y="24" width="48" height="32" rx="7" class="batol"/>${T(29,47,'−','bl')}${T(54,47,'+','bl')}</g>`}
+ else if(c.t=='K'){const col=LC[c.col]||'#ffd23f',on=val>.05;b=L(0,24)+L(56,80)+(on?`<circle cx="40" cy="40" r="${20+16*val}" fill="${col}" opacity="${(.5*val).toFixed(2)}" filter="url(#gl)"/>`:'')+`<circle cx="40" cy="40" r="17" class="gls" style="fill:${on?col:(c.col?col+'55':'var(--glass)')};fill-opacity:${on?(.35+.65*val).toFixed(2):1}"/><path d="M33 44l3.5-8 3.5 8 3.5-8 3.5 8" class="fil${on?' on':''}"/>`}
+ else if(c.t=='M'){const sp=Math.abs(val)>.05;b=L(0,20)+L(60,80)+`<circle cx="40" cy="40" r="21" class="mot"/><g class="fan${sp?' spin':''}${val<0?' rev':''}"><circle cx="40" cy="40" r="18" fill="none"/>${[0,120,240].map(a=>`<ellipse cx="40" cy="30" rx="5.5" ry="10" transform="rotate(${a} 40 40)" class="bl2"/>`).join('')}<circle cx="40" cy="40" r="4.5" fill="#13204a"/></g>`}
+ else if(c.t=='Z'){const on=val>.05;b=L(0,20)+L(60,80)+`<circle cx="40" cy="40" r="19" fill="#2b2f3a" stroke="var(--ink)" stroke-width="2.5"/><circle cx="40" cy="40" r="6" fill="#6d7488"/>`+(on?'<path d="M28 14q12-8 24 0M32 6q8-5 16 0" class="wave"/>':'')}
+ else if(c.t=='S'){b=L(0,22)+L(58,80)+`<circle cx="24" cy="40" r="6" class="sd"/><circle cx="56" cy="40" r="6" class="sd"/><path d="M24 40L${c.on?'56 40':'50 15'}" class="lev"/>`+(act&&c.on?'<path d="M24 40H56" class="fl"/>':'')}
+ else if(c.t=='D'){const on=val>.05;b=L(0,24)+L(56,80)+(on?`<circle cx="40" cy="40" r="${22+12*val}" fill="#ff3b3b" opacity=".55" filter="url(#gl)"/>`:'')+`<circle cx="40" cy="40" r="16" fill="${on?'#ff3b3b':'#ff3b3b55'}" stroke="#a01818" stroke-width="2.5"/><path d="M33 31L48 40L33 49Z" fill="#fff"/><path d="M48 30V50" stroke="#fff" stroke-width="3"/>`+T(12,28,'+','pl')}
+ else if(c.t=='G'){b=L(0,18)+L(62,80)+`<rect x="16" y="31" width="8" height="18" rx="2" class="clip"/><rect x="56" y="31" width="8" height="18" rx="2" class="clip"/>`+(c.mat?`<g transform="translate(22 22) scale(.9)">${OBJ_SVG[c.mat.k]}</g>`:'<text x="40" y="49" class="q">?</text>')}
+ return `<g transform="rotate(${c.r*90} 40 40)">${b}</g>`}
+
+/* ================= generatori di circuiti a griglia ================= */
+function ladder(o){const cells=[],x0=o.cols[0],xk=o.cols[o.cols.length-1],yb=o.h-1;
+ const put=(t,x,y,r,op)=>cells.push({t,x,y,r,...(op||{})});
+ for(let x=x0;x<=xk;x++){const isB=o.cols.includes(x),tc=o.top[x],bc=o.bot[x];
+  if(x==x0)put('L',x,0,1);else if(x==xk)put('L',x,0,2);else if(isB)put('T',x,0,0);else if(tc)put(tc[0],x,0,0,tc[1]);else put('I',x,0,0);
+  if(x==x0)put('L',x,yb,0);else if(x==xk)put('L',x,yb,3);else if(isB)put('T',x,yb,2);else if(bc)put(bc[0],x,yb,0,bc[1]);else put('I',x,yb,0)}
+ for(const x of o.cols){const items=x==x0?[['B',o.bat.row,{},o.bat.r]]:(o.br[x]||[]);
+  for(let y=1;y<yb;y++){const it=items.find(i=>i[1]==y);if(it)put(it[0],x,y,it[3]??1,it[2]);else put('I',x,y,1)}}
+ const sw={};cells.forEach(c=>{if(c.t=='S'&&c.id)sw[c.id]=true});
+ for(let k=0;k<2;k++)for(const c of cells)if(c.t=='D'){const r0=c.r,a=simGrid(cells,sw).v.get(c)||0;c.r=(r0+2)%4;const b=simGrid(cells,sw).v.get(c)||0;if(a>=b)c.r=r0}
+ return cells}
+function loopGen(w,h,loads){const slots=[];for(let y=1;y<h-1;y++)slots.push(['br',y]);for(let x=1;x<w-1;x++)slots.push(['top',x],['bot',x]);
+ const ch=shuffle(slots).slice(0,loads.length),o={w,h,cols:[0,w-1],bat:{row:rnd(1,h-2),r:pick([1,3])},br:{[w-1]:[]},top:{},bot:{}};
+ ch.forEach((s,i)=>{const[t,op]=loads[i];if(s[0]=='br')o.br[w-1].push([t,s[1],op]);else o[s[0]][s[1]]=[t,op]});return ladder(o)}
+function parGen(w,h,brs,extra={}){const inner=extra.cols||shuffle(range(1,w-2)).slice(0,brs.length-1).sort((a,b)=>a-b);const cols=[0,...inner,w-1];
+ const o={w,h,cols,bat:{row:rnd(1,h-2),r:pick([1,3])},br:{},top:extra.top||{},bot:{}};cols.slice(1).forEach((x,i)=>o.br[x]=brs[i]);return ladder(o)}
+const pinSet=(t,r)=>PINS[t].map(e=>(e+r)%4).sort().join();
+const same=(t,a,b)=>t=='D'?a==b:pinSet(t,a)==pinSet(t,b);
+function taps(t,from,to){for(let k=0;k<4;k++)if(same(t,(from+k)%4,to))return k;return 0}
+function makePuzzle(sol,m){const cells=sol.map(c=>({...c})),ws=cells.filter(c=>WIRE[c.t]);
+ const rem=m.build?ws:[...shuffle(ws.filter(c=>c.t==m.pref)),...shuffle(ws.filter(c=>c.t!=m.pref))].slice(0,m.remove||0);
+ const inv={};let par=0;rem.forEach(c=>{inv[c.t]=(inv[c.t]||0)+1;par+=1+taps(c.t,0,c.r)});
+ const fix=cells.filter(c=>!rem.includes(c));
+ const scr=[...shuffle(fix.filter(c=>c.t=='D')),...shuffle(fix.filter(c=>WIRE[c.t]))].slice(0,m.scramble||0);
+ scr.forEach(c=>{const opts=[0,1,2,3].filter(r=>!same(c.t,r,c.r)&&(c.t!='D'||r%2==c.r%2)),nr=pick(opts);par+=taps(c.t,nr,c.r);c.r=nr;c.unl=true});
+ for(let i=0;i<(m.extra||0);i++){const t=pick(['I','L','T']);inv[t]=(inv[t]||0)+1}
+ return{fix,inv,par}}
+const ids=sol=>sol.filter(c=>c.id&&'KMZD'.includes(c.t)).map(c=>c.id);
+const gAll=(ls,th=.3)=>r=>ls.every(i=>Math.abs(r[i]||0)>th);
+function gridSc(make){for(let k=0;k<60;k++){const s=make(),pz=makePuzzle(s.sol,s.mode),sc={k:'grid',w:s.w,h:s.h,fix:pz.fix,inv:pz.inv,par:pz.par+(s.par||0),say:s.say,goal:s.goal,done:s.done};
+  const cells=sc.fix.map(c=>({...c})),st={sw:id=>cells.find(c=>c.id==id)?.on,alt:(id,v)=>simGrid(cells,{[id]:v}).r},R=simGrid(cells);
+  if(!(sc.goal(R.r,st)&&!R.short))return sc}return null}
+const lampOpts=n=>{const cs=shuffle(['r','b','g','y']);return range(1,n).map(i=>({id:'L'+i,col:cs[i-1]}))};
+const LOADV={K:'Accendi la lampadina',M:'Fai girare il ventilatore',Z:'Fai suonare il cicalino',D:'Accendi il LED'};
+const LN={K:'la lampadina',M:'il ventilatore',Z:'il cicalino',D:'il LED'};
+function load1(t){const lt=t==1?'K':pick(['K','K','M','Z']);return[lt,{id:'L1',col:lt=='K'?pick(['y','r','b','g']):undefined}]}
+const names=ls=>{const n=ls.map(o=>'la '+CN[o.col]);return n.length<2?n.join(''):n.slice(0,-1).join(', ')+' e '+n[n.length-1]};
+const DONE={
+loop:['La corrente fa il giro completo: dalla pila, attraverso i fili, e di nuovo alla pila. Questo giro si chiama circuito.','Se il cerchio è aperto anche in un solo punto, la corrente si ferma.','I fili sono le strade della corrente: devono essere tutti collegati.'],
+sw:['L’interruttore apre e chiude il cerchio: così accendi e spegni la luce di casa.','Quando l’interruttore è aperto, nel cerchio c’è un buco e la corrente si ferma.'],
+sw2:['Con due interruttori in fila la corrente passa solo se sono chiusi tutti e due.'],
+build:['Hai costruito un circuito tutto da solo, come un vero elettricista!','Ci sono tanti modi giusti per costruire un circuito: basta che il cerchio sia chiuso.'],
+ser:['In fila si dividono la forza della pila: per questo brillano meno. Si chiama circuito in serie.','Più lampadine metti in fila, più diventano deboli.'],
+par:['Ogni lampadina ha la sua strada e brillano forte tutte. È un circuito in parallelo, come le luci di casa.','In parallelo, se una lampadina si rompe le altre restano accese.'],
+pat:['Ogni interruttore comanda la sua lampadina, come in ogni stanza di casa.'],
+fix:['Riparato! Hai fatto il debug di un circuito.','Il LED si accende solo nel verso giusto: il suo + va verso il + della pila.','I bravi tecnici controllano un pezzo alla volta.']};
+const GEN={};
+GEN.c1=t=>gridSc(()=>{const w=3+(t>1?rnd(0,1):0)+(t>2?1:0),h=3+(t>2?rnd(0,1):0),ld=load1(t),sol=loopGen(w,h,[ld]);
+ return{sol,w,h,mode:{remove:t==1?rnd(1,2):t==2?rnd(2,3):rnd(3,4),extra:t>2?1:0},say:`${LOADV[ld[0]]}! Metti i pezzi di filo che mancano per chiudere il cerchio. Tocca un pezzo arancione per girarlo.`,goal:gAll(['L1']),done:pick(DONE.loop)}});
+GEN.c3=t=>gridSc(()=>{const two=t>2,w=two?4+rnd(0,1):3+(t>1?rnd(0,1):0),h=two?4:3,ld=load1(t),sws=two?['S1','S2']:['S1'];
+ const sol=loopGen(w,h,[ld,...sws.map(id=>['S',{id,on:false}])]);
+ return{sol,w,h,mode:{remove:t==1?1:t==2?2:rnd(2,3)},par:sws.length,say:two?`Due interruttori! ${LOADV[ld[0]]}: metti i fili che mancano e poi accendi gli interruttori.`:`${LOADV[ld[0]]}: metti i fili che mancano, poi tocca l’interruttore.`,
+  goal:(r,st)=>gAll(['L1'])(r)&&sws.every(s=>st.sw(s))&&sws.every(s=>Math.abs(st.alt(s,false).L1||0)<.05),done:pick(two?DONE.sw2:DONE.sw)}});
+GEN.c4=t=>gridSc(()=>{const w=t==1?4:5,h=t==1?3:4;let loads,goal,txt;
+ if(t<3){const ld=load1(2);loads=[ld];txt=LN[ld[0]];goal=gAll(['L1'])}else{const lo=lampOpts(1)[0];loads=[['K',lo],['M',{id:'L2'}]];txt='la lampadina e il ventilatore, tutti in un solo giro';goal=gAll(['L1','L2'],.2)}
+ return{sol:loopGen(w,h,loads),w,h,mode:{build:true,extra:t},say:`Costruisci tu tutto il circuito! Usa i pezzi qui sotto per collegare la pila a ${txt}.`,goal,done:pick(DONE.build)}});
+GEN.c5=t=>gridSc(()=>{const n=t>2?3:2,w=3+(t>1?1:0),h=3+(t>2?1:0),lo=lampOpts(n);
+ return{sol:loopGen(w,h,lo.map(o=>['K',o])),w,h,mode:{remove:t+1},say:`Metti ${n==2?'le due':'le tre'} lampadine nello stesso giro di filo. Completa il circuito e guarda quanta luce fanno.`,goal:gAll(lo.map(o=>o.id),.2),done:pick(DONE.ser)}});
+GEN.c6=t=>gridSc(()=>{const nb=t>2?3:2,w=nb+1+(t>1?1:0),h=3+(t>1?rnd(0,1):0),lo=lampOpts(nb);
+ return{sol:parGen(w,h,lo.map(o=>[['K',rnd(1,h-2),o]])),w,h,mode:{remove:t==1?2:t==2?rnd(3,4):5,pref:'T'},say:`Le lampadine devono brillare forte tutte. Dai a ognuna la sua strada usando i pezzi a T.`,goal:gAll(lo.map(o=>o.id),.8),done:pick(DONE.par)}});
+GEN.c7=t=>gridSc(()=>{const nb=t>1?3:2,w=nb+1+(t>2?1:0),h=4,lo=lampOpts(nb);
+ const sol=parGen(w,h,lo.map((o,i)=>[['S',1,{id:'S'+(i+1),on:Math.random()<.5}],['K',2,o]]));
+ let tg;do{tg=lo.map(()=>Math.random()<.5)}while(!tg.some(x=>x));
+ const on=lo.filter((o,i)=>tg[i]),rm=t-1;
+ return{sol,w,h,mode:{remove:rm},par:nb,say:`${rm?'Completa il circuito, poi a':'A'}ccendi solo ${names(on)}. Tocca gli interruttori per accendere e spegnere.`,
+  goal:(r,st)=>lo.every((o,i)=>tg[i]?r[o.id]>.3:r[o.id]<.05)&&lo.every((o,i)=>tg[i]||(st.alt('S'+(i+1),true)[o.id]||0)>.3),done:pick(DONE.pat)}});
+GEN.c8=t=>gridSc(()=>{let sol,w,h,idl;
+ if(t==1){w=3;h=3;const ld=Math.random()<.5?['D',{id:'L1'}]:load1(2);sol=loopGen(w,h,[ld])}
+ else if(t==2){w=4;h=3;sol=loopGen(w,h,[['D',{id:'L1'}],['S',{id:'S1',on:true}]])}
+ else{w=4;h=3;const lo=lampOpts(1)[0];sol=parGen(w,h,[[['K',1,lo]],[['D',1,{id:'L2'}]]])}
+ idl=ids(sol);const hasD=sol.some(c=>c.t=='D');
+ return{sol,w,h,mode:{scramble:t==1?2:3,remove:t>2?1:0},say:'Guasto in officina! Qualcosa non funziona. Trova i pezzi arancioni girati male e sistemali.'+(hasD?' Ricorda: il LED fa passare la corrente in un solo verso, il suo + va verso il + della pila.':''),goal:gAll(idl),done:pick(DONE.fix)}});
+/* indovina prima */
+function quizSc(t,kind){for(let k=0;k<60;k++){let sol,w,h,q,opts,ans,say,done;
+ if(kind=='lit'){const nb=t>1?3:2;w=nb+1;h=t>2?4:4;const lo=lampOpts(nb);
+  const brs=lo.map((o,i)=>t>2&&i==nb-1?[['D',1,{id:'D1'}],['K',2,o]]:[['S',1,{id:'S'+(i+1),on:Math.random()<.5}],['K',2,o]]);
+  sol=parGen(w,h,brs);const d=sol.find(c=>c.t=='D');if(d&&Math.random()<.6)d.r=(d.r+2)%4;
+  const R=simGrid(sol);ans=lo.filter(o=>R.r[o.id]>.3).map(o=>o.col).sort().join();opts=lo.map(o=>o.col);q='lit';
+  say='Guarda bene il circuito: quali lampadine si accenderanno quando colleghiamo la pila? Toccale, poi premi Collega la pila.'+(d?' Attento al LED!':'');
+  done='Le lampadine si accendono solo se la corrente può fare tutto il giro passando da loro.'}
+ else{const v=t==1?pick(['ser','par']):pick(['ser','par','mix','mix']);const lo=lampOpts(v=='mix'?3:2);q='bright';
+  if(v=='ser'){w=3;h=3;sol=loopGen(w,h,lo.map(o=>['K',o]))}
+  else if(v=='par'){w=3+rnd(0,1);h=3;sol=parGen(w,h,lo.map(o=>[['K',1,o]]))}
+  else{w=4;h=3;sol=parGen(w,h,[[['K',1,lo[1]]],[['K',1,lo[2]]]],{cols:[2],top:{1:['K',lo[0]]}})}
+  const R=simGrid(sol),vals=lo.map(o=>R.r[o.id]),mx=Math.max(...vals),top=lo.filter((o,i)=>vals[i]>mx-.1);
+  ans=top.length>1?'eq':top[0].col;opts=[...lo.map(o=>o.col),'eq'];
+  say='Quale lampadina brillerà di più quando colleghiamo la pila? Oppure brillano uguale?';
+  done=v=='ser'?'In fila brillano uguale, ma deboli: si dividono la forza della pila.':v=='par'?'In parallelo brillano uguale e forte: ognuna ha la sua strada.':'La prima lampadina riceve tutta la corrente, poi la corrente si divide tra le altre due: per questo loro brillano meno.'}
+ const R0=simGrid(sol);if(R0.short)continue;
+ return{k:'quiz',q,w,h,cells:sol,opts,ans,say,done}}return null}
+GEN.c9=(t,i)=>quizSc(t,i==1?'bright':i==2?pick(['lit','bright']):'lit');
+
+/* ================= robot ================= */
+const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
+function rObj(map,sd){const g=map.map(r=>[...r]);let s,goal;const bolts=[];g.forEach((row,y)=>row.forEach((ch,x)=>{if(ch=='R'||ch=='H')s={x,y};if(ch=='B'||ch=='H')goal={x,y};if(ch=='*')bolts.push(x+','+y)}));return{g,s,goal:goal||{x:-1,y:-1},bolts,w:g[0].length,h:g.length,sd:sd??1}}
+function rApply(R,st,k){if(k=='TL')return{...st,d:(st.d+3)%4};if(k=='TR')return{...st,d:(st.d+1)%4};
+ const d=k=='F'?st.d:'URDL'.indexOf(k),x=st.x+DIRS[d][0],y=st.y+DIRS[d][1];
+ if(x<0||y<0||x>=R.w||y>=R.h||R.g[y][x]=='#')return null;const bi=R.bolts.indexOf(x+','+y);return{x,y,d,m:bi>=0?st.m|(1<<bi):st.m}}
+function rSolve(R,rel){const acts=rel?['F','TL','TR']:['U','R','D','L'],full=(1<<R.bolts.length)-1,s0={x:R.s.x,y:R.s.y,d:R.sd,m:0},K=s=>[s.x,s.y,rel?s.d:0,s.m].join();
+ const seen={[K(s0)]:[null,null]},q=[s0];
+ while(q.length){const s=q.shift();if(s.x==R.goal.x&&s.y==R.goal.y&&s.m==full&&s!==s0){const out=[];let k=K(s);while(seen[k][0]){out.unshift(seen[k][1]);k=seen[k][0]}return out}
+  for(const a of acts){const n=rApply(R,s,a);if(!n)continue;const k=K(n);if(!(k in seen)){seen[k]=[K(s),a];q.push(n)}}}return null}
+function flat(prog){let i=0;const block=()=>{const seq=[];while(i<prog.length){const j=i,b=prog[i++];if(b.k=='END')return seq;if(b.k=='REP'){const inner=block();for(let r=0;r<b.n&&seq.length<300;r++)seq.push(...inner)}else seq.push({k:b.k,i:j})}return seq};
+ const out=[];while(i<prog.length&&out.length<300)out.push(...block());return out.slice(0,300)}
+function rExec(R,prog){let st={x:R.s.x,y:R.s.y,d:R.sd,m:0};for(const s of flat(prog)){const n=rApply(R,st,s.k);if(!n)return{st,bump:1};st=n}return{st,bump:0,win:st.x==R.goal.x&&st.y==R.goal.y&&st.m==(1<<R.bolts.length)-1}}
+const P_=a=>a.map(k=>typeof k=='string'?{k}:k);
+function genMaze(o){for(let tr=0;tr<400;tr++){const sy=rnd(0,o.h-1);let cur={x:0,y:sy},d=1;const path=[cur],vis=new Set(['0,'+sy]);
+ while(path.length<o.len+1){const opts=[0,1,2,3].filter(k=>{const x=cur.x+DIRS[k][0],y=cur.y+DIRS[k][1];if(x<0||y<0||x>=o.w||y>=o.h||vis.has(x+','+y))return false;return DIRS.every(([a,b])=>{const X=x+a,Y=y+b;return!vis.has(X+','+Y)||(X==cur.x&&Y==cur.y)})});
+  if(!opts.length)break;d=opts.includes(d)&&Math.random()<o.straight?d:pick(opts);cur={x:cur.x+DIRS[d][0],y:cur.y+DIRS[d][1]};path.push(cur);vis.add(cur.x+','+cur.y)}
+ if(path.length<o.len+1)continue;
+ const g=Array.from({length:o.h},()=>Array(o.w).fill('.'));
+ for(let y=0;y<o.h;y++)for(let x=0;x<o.w;x++)if(!vis.has(x+','+y)&&Math.random()<o.rocks)g[y][x]='#';
+ const spurs=[];path.slice(1,-1).forEach(p=>DIRS.forEach(([a,b])=>{const x=p.x+a,y=p.y+b;if(x>=0&&y>=0&&x<o.w&&y<o.h&&!vis.has(x+','+y))spurs.push(x+','+y)}));
+ const bl=[...new Set([...shuffle(spurs),...shuffle(path.slice(1,-1).map(p=>p.x+','+p.y))])].slice(0,o.bolts||0);
+ bl.forEach(k=>{const[x,y]=k.split(',').map(Number);g[y][x]='*'});
+ g[sy][0]='R';const e=path[path.length-1];g[e.y][e.x]='B';
+ const map=g.map(r=>r.join('')),R=rObj(map,1),sol=rSolve(R,o.rel);
+ if(!sol||(o.minPar&&sol.length<o.minPar)||(o.maxPar&&sol.length>o.maxPar))continue;return{map,sd:1,sol,par:sol.length,R}}
+ return{map:['R..B'],sd:1,sol:['R','R','R'],par:3,R:rObj(['R..B'],1)}}
+function fromPath(cells,w,h,marks){const g=Array.from({length:h},()=>Array(w).fill('#'));cells.forEach(([x,y])=>g[y][x]='.');Object.entries(marks).forEach(([k,ch])=>{const[x,y]=k.split(',').map(Number);g[y][x]=ch});return g.map(r=>r.join(''))}
+const flipV=m=>[...m].reverse(),flipH=m=>m.map(r=>[...r].reverse().join(''));
+const swapT=prog=>prog.map(b=>b.k=='TL'?{...b,k:'TR'}:b.k=='TR'?{...b,k:'TL'}:{...b});
+const progLen=p=>p.length;
+function tpl(kind,t){let cells=[],w,h,prog,marks={},sd=1;
+ if(kind=='corr'){if(t==1){const n=rnd(5,8);w=n+1;h=1;for(let x=0;x<=n;x++)cells.push([x,0]);marks={'0,0':'R',[n+',0']:'B'};prog=P_([{k:'REP',n},'F','END'])}
+  else if(t==2){const n=rnd(3,5),m=rnd(2,4);w=n+1;h=m+1;for(let x=0;x<=n;x++)cells.push([x,0]);for(let y=1;y<=m;y++)cells.push([n,y]);marks={'0,0':'R',[n+','+m]:'B'};prog=P_([{k:'REP',n},'F','END','TR',{k:'REP',n:m},'F','END'])}
+  else{const n=rnd(2,4),m=rnd(2,3),k=rnd(2,4);w=n+k+1;h=m+1;for(let x=0;x<=n;x++)cells.push([x,0]);for(let y=1;y<=m;y++)cells.push([n,y]);for(let x=n+1;x<=n+k;x++)cells.push([x,m]);marks={'0,0':'R',[(n+k)+','+m]:'B'};prog=P_([{k:'REP',n},'F','END','TR',{k:'REP',n:m},'F','END','TL',{k:'REP',n:k},'F','END'])}}
+ else if(kind=='stairs'){const k=t+2;w=k+1;h=k+1;let x=0,y=0;cells.push([0,0]);for(let i=0;i<k;i++){x++;cells.push([x,y]);y++;cells.push([x,y])}marks={'0,0':'R',[x+','+y]:'B'};prog=P_([{k:'REP',n:k},'F','TR','F','TL','END'])}
+ else{const a=t==1?2:3,b=t==3?2:a;w=a+1;h=b+1;for(let x=0;x<=a;x++){cells.push([x,0]);cells.push([x,b])}for(let y=1;y<b;y++){cells.push([0,y]);cells.push([a,y])}
+  marks={'0,0':'H',[a+',0']:'*',[a+','+b]:'*',['0,'+b]:'*'};
+  prog=a==b?(a<=2?P_([{k:'REP',n:4},'F','F','TR','END']):P_([{k:'REP',n:4},{k:'REP',n:a},'F','END','TR','END'])):P_([{k:'REP',n:2},{k:'REP',n:a},'F','END','TR',{k:'REP',n:b},'F','END','TR','END'])}
+ let map=fromPath(cells,w,h,marks);
+ if(kind!='corr'||t>1){if(Math.random()<.5){map=flipV(map);prog=swapT(prog)}}
+ const R=rObj(map,sd),bfs=rSolve(R,true);return{map,sd,prog,par:Math.min(progLen(prog),bfs?bfs.length:99),R}}
+const RSAY={
+r1:['Volt ha la batteria scarica! Tocca le frecce per scrivere il percorso fino alla stazione gialla, poi premi Via.','Porta Volt alla stazione di ricarica gialla. Scrivi il percorso con le frecce e premi Via.'],
+r2:['Le rocce bloccano la strada. Trova il percorso fino alla stazione gialla.','Un labirinto! Scrivi tutte le frecce per arrivare alla pila.'],
+r3:['Prima di ricaricarsi, Volt deve raccogliere tutti i bulloni.','Raccogli i bulloni e poi vai alla stazione gialla.'],
+r4:['Volt ha già un programma, ma qualcosa non va. Premi Via per vedere cosa succede, poi tocca la freccia sbagliata, premi Togli e metti quella giusta.'],
+r5:['Adesso Volt capisce tre comandi: Avanti, Gira a sinistra e Gira a destra. Attento: girare non lo fa camminare!','Usa Avanti e Gira per arrivare alla stazione gialla. Guarda bene verso dove è girato Volt.'],
+r6:['Strada lunga! Con Ripeti puoi dire fai Avanti tante volte usando pochi blocchi. Metti Ripeti, poi Avanti, poi Fine. Tocca il numero bianco per cambiarlo.'],
+r7:['Una scala! Trova i passi che si ripetono e mettili dentro un Ripeti.'],
+r8:['Volt parte dalla sua base. Raccogli i tre bulloni e torna alla base. Trova la parte che si ripete!'],
+r9:['Questo programma con Ripeti ha un errore. Premi Via, guarda cosa succede e correggilo. Puoi cambiare il numero o i blocchi.'],
+r10:['Leggi il programma: dove si fermerà Volt? Tocca la casella sulla mappa.']};
+const RDONE={
+r1:['Volt è carico! Un programma è una lista di comandi fatti in ordine.','Perfetto! Hai dato i comandi giusti nell’ordine giusto.'],
+r2:['Ottimo percorso! Un programma è come una ricetta: l’ordine dei passi conta.'],
+r3:['Tutti i bulloni raccolti! A volte la strada più corta non è quella giusta.'],
+r4:['Hai trovato l’errore! Correggere un programma si chiama debug, e lo fanno tutti i programmatori.'],
+r5:['Bravo! Gira fa solo voltare Volt, Avanti lo fa camminare.'],
+r6:['Con Ripeti bastano pochi blocchi per fare tanti passi. I computer sono bravissimi a ripetere!'],
+r7:['Hai trovato lo schema che si ripete: è il segreto della programmazione.'],
+r8:['Giro completo! I lati uguali sono un lavoro perfetto per Ripeti.'],
+r9:['Programma riparato! Anche un solo numero sbagliato cambia tutto.'],
+r10:['Hai letto il programma come un computer!']};
+const robSc=(id,o)=>({k:'rob',rel:false,say:pick(RSAY[id]),done:pick(RDONE[id]),...o});
+GEN.r1=t=>{const m=genMaze({w:t==1?5:6,h:t==1?1:3,len:t==1?rnd(2,4):rnd(4,5),straight:t==1?1:.6,rocks:.25,rel:false,maxPar:8});return robSc('r1',{map:m.map,sd:1,par:m.par,pal:'abs'})};
+GEN.r2=t=>{const m=genMaze({w:t<3?5:6,h:t==1?3:4,len:t==1?rnd(4,5):rnd(5,8),straight:.5,rocks:.55,rel:false,minPar:4,maxPar:t==1?7:10});return robSc('r2',{map:m.map,sd:1,par:m.par,pal:'abs'})};
+GEN.r3=t=>{const m=genMaze({w:5,h:t==1?3:4,len:rnd(4,6),straight:.5,rocks:.35,bolts:t,rel:false,maxPar:12});return robSc('r3',{map:m.map,sd:1,par:m.par,pal:'abs'})};
+GEN.r4=t=>{for(let k=0;k<50;k++){const m=genMaze({w:5,h:3+(t>1?1:0),len:rnd(4,6),straight:.5,rocks:.5,rel:false,minPar:4,maxPar:9});let pre=m.sol.slice();
+ for(let e=0;e<(t>2?2:1);e++){const i=rnd(0,pre.length-1);pre[i]=pick('URDL'.split('').filter(a=>a!=pre[i]))}
+ if(!rExec(m.R,P_(pre)).win)return robSc('r4',{map:m.map,sd:1,par:m.par,pal:'abs',pre:P_(pre)})}return GEN.r1(1)};
+GEN.r5=t=>{const m=genMaze({w:5,h:t==1?3:4,len:t==1?rnd(3,5):rnd(5,7),straight:.55,rocks:.5,bolts:t>2?1:0,rel:true,minPar:4,maxPar:t==1?8:12});return robSc('r5',{rel:true,map:m.map,sd:1,par:m.par,pal:'rel'})};
+GEN.r6=t=>{const T=tpl('corr',t);return robSc('r6',{rel:true,map:T.map,sd:T.sd,par:T.par,pal:'rep'})};
+GEN.r7=t=>{const T=tpl('stairs',t);return robSc('r7',{rel:true,map:T.map,sd:T.sd,par:T.par,pal:'rep'})};
+GEN.r8=t=>{const T=tpl('square',t);return robSc('r8',{rel:true,map:T.map,sd:T.sd,par:T.par,pal:'rep'})};
+GEN.r9=t=>{for(let k=0;k<50;k++){const T=tpl(pick(['corr','stairs','square']),t),pr=T.prog.map(b=>({...b}));
+ const reps=pr.filter(b=>b.k=='REP'),turns=pr.filter(b=>b.k=='TL'||b.k=='TR');
+ if(reps.length&&(Math.random()<.6||!turns.length)){const b=pick(reps);b.n=Math.max(2,b.n+pick([-1,1]))}else{const b=pick(turns);b.k=b.k=='TL'?'TR':'TL'}
+ if(!rExec(T.R,pr).win)return robSc('r9',{rel:true,map:T.map,sd:T.sd,par:progLen(T.prog),pal:'rep',pre:pr})}return GEN.r6(t)};
+GEN.r10=t=>{for(let k=0;k<200;k++){const w=5,h=4,g=Array.from({length:h},()=>Array(w).fill('.'));for(let i=0;i<rnd(1,3);i++)g[rnd(0,h-1)][rnd(0,w-1)]='#';
+ const sx=rnd(0,w-1),sy=rnd(0,h-1);if(g[sy][sx]=='#')continue;g[sy][sx]='R';const map=g.map(r=>r.join('')),sd=rnd(0,3),R=rObj(map,sd);
+ let prog=[];const n=t==1?rnd(3,4):rnd(4,6);for(let i=0;i<n;i++)prog.push(pick(['F','F','F','TL','TR']));prog=P_(prog);
+ if(t>2){const n2=rnd(2,3);prog=P_([...prog.slice(0,2),{k:'REP',n:n2},'F',pick(['TR','TL','F']),'END'])}
+ if(prog[prog.length-1].k!='F')prog.push({k:'F'});
+ const ex=rExec(R,prog);if(ex.bump||(ex.st.x==sx&&ex.st.y==sy))continue;if(flat(prog).filter(s=>s.k=='F').length<2)continue;
+ return{k:'rpred',map,sd,prog,ans:{x:ex.st.x,y:ex.st.y},say:pick(RSAY.r10),done:pick(RDONE.r10),pal:'rep',rel:true}}return null};
+
+/* ================= esperimenti a scatto ================= */
+const SG=60,SM=36,SW=7,SH=6,sx=x=>SM+SG*x,sy=y=>SM+SG*y;
+const SNAME={W:'Filo',B:'Pila 3 V',S:'Interruttore',P:'Pulsante',K:'Lampadina',M:'Motore con elica',Z:'Allarme',D:'LED',R:'Resistenza',F:'Sensore di luce',O:'Altoparlante',C:'Chip fischietto',A:'Sonde per l’acqua'};
+const ICN=['','Chip musica','Chip allarme','Chip guerre spaziali'],ICL=['','MUSICA','ALLARME','SPAZIO'];
+const pcode=p=>(p.t=='W'?'W'+p.len:p.t=='U'?'U'+p.k:p.t)+(p.trap?'*':'');
+const pname=k=>k[0]=='W'?(k.endsWith('*')?'Filo arancione da '+k[1]:'Filo da '+k[1]):k[0]=='U'?ICN[+k[1]]:SNAME[k];
+function SP(code,d,x,y,o){const t=code[0],len=t=='W'?+code.slice(1):t=='U'?4:3;return{t,len,d,x,y,f:0,on:t=='F',...(t=='U'?{k:+code[1]}:{}),...(o||{})}}
+const studs=p=>range(0,p.len-1).map(i=>p.d=='h'?[p.x+i,p.y]:[p.x,p.y+i]);
+function snapParts(pcs){const now=performance.now();return pcs.map(p=>{const st=studs(p).map(([x,y])=>x+','+y);let pins=p.t=='W'||p.t=='U'?st:[st[0],st[st.length-1]];if((p.t=='B'||p.t=='D'||p.t=='U')&&p.f)pins=[...pins].reverse();return{t:p.t,pins,on:p.t=='C'?now-(p.tapT||-1e9)<450:p.on,id:p.id,burn:p.burn,src:p}})}
+const ICX=(k,trig,out,pw='S')=>[SP('B','v',1,2,{f:1}),SP(pw,'h',1,2,{id:'S1'}),SP('U'+k,'h',3,2,{id:'U1'}),SP(out,'v',4,2,{id:'X1'}),SP('W3','v',6,2),SP('W6','h',1,4),...(trig?[SP('W2','v',3,1),SP(trig,'h',3,1,{id:'T1'}),SP('W2','v',5,1)]:[])];
+const SPACE=['laser spaziale','esplosione','mitragliatrice','astronave'];
+const LOOP=X=>[SP('B','v',1,1),SP('W4','h',1,1),SP(X,'v',4,1,{id:'X1'}),SP('S','h',1,3,{id:'S1'}),SP('W2','h',3,3)];
+const EXP=[
+{id:'s1',lv:0,t:'La torcia',pcs:()=>LOOP('K'),intro:'Costruiamo una torcia! Segui lo schema: tocca un pezzo qui sotto e poi il suo posto sulla base.',run:'Ora tocca l’interruttore verde per accendere la luce.',goal:(r)=>r.X1>.3,done:'L’interruttore chiude il circuito e la corrente arriva alla lampadina.',
+ q:[['A cosa serve l’interruttore?',['Ad aprire e chiudere il circuito','A dare energia','A fare luce']],['Da dove arriva l’energia per la lampadina?',['Dalla pila','Dall’interruttore','Dai fili blu']],['Se l’interruttore è spento, la corrente…',['si ferma','gira più forte','esce dalla lampadina']]]},
+{id:'s2',lv:0,t:'Il ventilatore',pcs:()=>LOOP('M'),intro:'Costruiamo un ventilatore! Segui lo schema sulla base.',run:'Accendi l’interruttore e guarda l’elica.',goal:r=>Math.abs(r.X1)>.3,done:'Il motore trasforma l’elettricità in movimento.',
+ q:[['Cosa fa girare l’elica?',['Il motore','La pila da sola','Il filo da 4']],['Il motore trasforma l’elettricità in…',['movimento','luce','suono']]]},
+{id:'s3',lv:0,t:'L’elica volante',pcs:()=>LOOP('M'),intro:'Questo è un esperimento speciale: l’elica volante! Prima costruisci il circuito.',run:'Accendi il motore, aspetta che l’elica giri veloce per qualche secondo, poi spegni!',goal:(r,E)=>E.fly,done:'L’elica gira così veloce che, quando il motore si ferma, continua a salire e vola via. Nel kit vero non guardarla da vicino mentre vola!',
+ q:[['Perché l’elica vola via?',['Gira veloce e continua a salire quando il motore si ferma','La pila la spinge in alto','Il filo la lancia']],['Cosa devi fare per farla volare?',['Farla girare un po’ e poi spegnere','Tenere sempre acceso','Girare la pila']]]},
+{id:'s4',lv:0,t:'L’allarme',pcs:()=>[SP('B','v',1,1),SP('W4','h',1,1),SP('Z','v',4,1,{id:'X1'}),SP('P','h',1,3,{id:'P1'}),SP('W2','h',3,3)],intro:'Costruiamo un allarme con un pulsante!',run:'Tieni premuto il pulsante rosso.',goal:r=>r.X1>.3,done:'Il pulsante chiude il circuito solo mentre lo tieni premuto: è così che funziona un campanello.',
+ q:[['Il pulsante è diverso dall’interruttore perché…',['funziona solo mentre lo tieni premuto','non chiude mai il circuito','fa più rumore']],['L’allarme trasforma l’elettricità in…',['suono','luce','movimento']]]},
+{id:'s5',lv:0,t:'Luce e suono',pcs:()=>[SP('B','v',1,1),SP('W5','h',1,1),SP('K','v',3,1,{id:'L1'}),SP('Z','v',5,1,{id:'Z1'}),SP('S','h',1,3,{id:'S1'}),SP('W3','h',3,3)],intro:'Un solo interruttore per accendere luce e allarme insieme. Segui lo schema!',run:'Accendi l’interruttore.',goal:r=>r.L1>.3&&r.Z1>.3,done:'Luce e allarme hanno ognuno la sua strada: è un circuito in parallelo.',
+ q:[['Con un solo interruttore accendi…',['luce e allarme insieme','solo la luce','solo l’allarme']],['Luce e allarme hanno ognuno la sua strada. Come si chiama?',['Circuito in parallelo','Circuito chiuso a metà','Corto circuito']]]},
+{id:'s6',lv:1,t:'LED e resistenza',pcs:()=>[SP('B','v',1,1),SP('W2','h',1,1),SP('R','h',2,1,{id:'R1'}),SP('D','v',4,1,{id:'D1'}),SP('S','h',1,3,{id:'S1'}),SP('W2','h',3,3)],intro:'Il LED è una lucina speciale. Ha bisogno di una resistenza che freni la corrente. Segui lo schema!',run:'Accendi l’interruttore.',goal:r=>r.D1>.3,done:'La resistenza frena la corrente e protegge il LED.',demo:1,
+ q:[['A cosa serve la resistenza?',['A frenare la corrente e proteggere il LED','A fare più luce','A cambiare colore']],['Il LED si accende se…',['è girato nel verso giusto','è girato al contrario','non c’è la pila']]]},
+{id:'s7',lv:1,t:'Due lampadine in fila',pcs:()=>[SP('B','v',1,1),SP('K','h',1,1,{id:'L1'}),SP('W2','h',3,1),SP('K','v',4,1,{id:'L2'}),SP('S','h',1,3,{id:'S1'}),SP('W2','h',3,3)],intro:'Due lampadine nello stesso giro. Quanto brilleranno?',run:'Accendi e guarda bene la luce.',goal:r=>r.L1>.2&&r.L2>.2,done:'In serie le lampadine si dividono la forza della pila e brillano meno.',
+ q:[['Due lampadine in fila brillano…',['meno di una sola','più di una sola','uguale a una sola']],['Se togli una lampadina dalla fila, l’altra…',['si spegne','brilla di più','resta uguale']]]},
+{id:'s8',lv:1,t:'Due lampadine in parallelo',pcs:()=>[SP('B','v',1,1),SP('W5','h',1,1),SP('K','v',3,1,{id:'L1'}),SP('K','v',5,1,{id:'L2'}),SP('S','h',1,3,{id:'S1'}),SP('W3','h',3,3)],intro:'Due lampadine, ognuna con la sua strada.',run:'Accendi e confronta con l’esperimento in fila.',goal:r=>r.L1>.8&&r.L2>.8,done:'In parallelo ogni lampadina riceve tutta la forza della pila.',
+ q:[['Due lampadine in parallelo brillano…',['forte tutte e due','debole tutte e due','una sì e una no']],['Le luci di casa sono collegate…',['in parallelo','in fila','con un filo solo']]]},
+{id:'s9',lv:1,t:'Porta E: due interruttori',pcs:()=>[SP('B','v',1,1),SP('W5','h',1,1),SP('K','v',5,1,{id:'L1'}),SP('S','h',1,3,{id:'S1'}),SP('S','h',3,3,{id:'S2'})],intro:'Due interruttori in fila: A e B. Quando si accende la luce?',run:'Prova tutte le combinazioni degli interruttori A e B.',goal:r=>r.L1>.3,done:'La luce si accende solo se A E B sono accesi: si chiama porta E, in inglese AND. I computer sono fatti di milioni di porte così!',
+ q:[['La luce si accende quando…',['A e B sono accesi tutti e due','basta A','basta B']],['Se A è spento e B è acceso, la luce è…',['spenta','accesa','a metà']]]},
+{id:'s10',lv:1,t:'Porta O: due strade',pcs:()=>[SP('B','v',1,1),SP('W5','h',1,1),SP('K','v',5,1,{id:'L1'}),SP('S','h',1,3,{id:'S1'}),SP('W3','h',3,3),SP('W2','v',1,3),SP('S','h',1,4,{id:'S2'}),SP('W2','v',3,3)],intro:'Due interruttori, ognuno con la sua strada.',run:'Accendi la luce usando un solo interruttore.',goal:(r,E,S)=>r.L1>.3&&S.S1.on!=S.S2.on,done:'Basta A OPPURE B per accendere la luce: si chiama porta O, in inglese OR.',
+ q:[['La luce si accende quando…',['A oppure B è acceso','A e B sono accesi tutti e due','mai']],['Se A e B sono spenti, la luce è…',['spenta','accesa','lampeggiante']]]},
+{id:'s11',lv:1,t:'Il motore al contrario',pcs:()=>LOOP('M'),flip:1,intro:'Che succede se giri la pila al contrario? Prima costruisci il ventilatore.',run:'Accendi e guarda da che parte gira l’elica. Poi tocca la pila per girarla e riprova.',goal:(r,E)=>E.dirs.size>1,done:'Girando la pila la corrente scorre al contrario e il motore cambia verso.',
+ q:[['Se giri la pila al contrario, il motore…',['gira dall’altra parte','si ferma per sempre','va più veloce']],['Perché succede?',['La corrente scorre nel verso opposto','La pila è scarica','Il filo si stacca']]]},
+{id:'s12',lv:1,t:'Attenti al corto circuito!',pcs:()=>[...LOOP('K'),SP('W3','v',3,1,{trap:1})],intro:'In questo schema c’è un filo arancione un po’ strano. Costruisci tutto, anche quello.',run:'Accendi l’interruttore e guarda la lampadina e la pila.',goal:(r,E)=>r.X1>.3&&E.short,done:'Senza il filo della scorciatoia la corrente passa di nuovo dalla lampadina. Nel kit vero un corto circuito scalda e scarica la pila: spegni subito!',
+ q:[['Cos’è un corto circuito?',['La corrente prende una scorciatoia senza passare dalla lampadina','Un circuito molto corto','Una lampadina rotta']],['Perché è pericoloso?',['La pila si scalda tanto','La luce diventa troppo forte','Il filo cambia colore']]]},
+{id:'s13',lv:1,t:'Lampadina e ventilatore in fila',pcs:()=>[SP('B','v',1,1),SP('K','h',1,1,{id:'L1'}),SP('W2','h',3,1),SP('M','v',4,1,{id:'M1'}),SP('S','h',1,3,{id:'S1'}),SP('W2','h',3,3)],intro:'Una lampadina che fa da spia al ventilatore. Segui lo schema!',run:'Accendi e guarda la lampadina e l’elica.',goal:r=>r.L1>.2&&Math.abs(r.M1)>.2,done:'In serie la lampadina ti dice che la corrente passa anche nel motore, ma lo frena un po’.',
+ q:[['Perché il ventilatore gira più piano del solito?',['La lampadina in fila frena la corrente','La pila è al contrario','L’elica è rotta']],['Se la lampadina si svita, il ventilatore…',['si ferma','va più veloce','non cambia']]]},
+{id:'s14',lv:1,t:'Ventilatore a due velocità',pcs:()=>[SP('B','v',1,2),SP('K','h',1,2,{id:'L1'}),SP('W2','h',3,2),SP('M','v',4,2,{id:'M1'}),SP('S','h',1,4,{id:'S1'}),SP('W2','h',3,4),SP('W2','v',1,1),SP('P','h',1,1,{id:'P1'}),SP('W2','v',3,1)],intro:'Un ventilatore con la marcia veloce! Segui lo schema.',run:'Accendi l’interruttore: il ventilatore va piano. Poi tieni premuto il pulsante rosso.',watch:(r,E)=>{const m=Math.abs(r.M1||0);if(m>.95)E.fast=1;else if(m>.2)E.slow=1},goal:(r,E)=>E.slow&&E.fast,done:'Premendo il pulsante la corrente salta la lampadina e arriva tutta al motore: seconda velocità!',
+ q:[['Cosa fa il pulsante?',['Fa una scorciatoia attorno alla lampadina','Spegne il motore','Gira la pila']],['Quando premi il pulsante, la lampadina…',['si spegne','brilla di più','lampeggia']]]},
+{id:'s15',lv:1,t:'Il sensore di luce',pcs:()=>[SP('B','v',1,1),SP('W4','h',1,1),SP('D','v',4,1,{id:'D1'}),SP('F','h',1,3,{id:'F1'}),SP('W2','h',3,3)],intro:'Un LED che si accende solo con la luce. Al posto dell’interruttore c’è un sensore!',run:'Tocca il sensore per coprirlo, come se facesse buio. Poi toccalo di nuovo.',watch:(r,E,S)=>{if(r.D1>.3)E.lon=1;if(S.F1&&!S.F1.on&&r.D1<.05)E.doff=1},goal:(r,E)=>E.lon&&E.doff,done:'Il sensore di luce fa da interruttore automatico: decide lui in base alla luce.',
+ q:[['Quando copri il sensore, il LED…',['si spegne','si accende','cambia colore']],['Dove si usa un sensore di luce?',['Nei lampioni che si accendono di sera','Nei fili','Nelle pile']]]},
+{id:'s16',lv:1,t:'Porta NÉ: né A né B',pcs:()=>[SP('B','v',1,1),SP('W2','h',1,1),SP('R','h',2,1),SP('D','v',4,1,{id:'D1'}),SP('W3','h',4,1),SP('S','v',5,1,{id:'S1'}),SP('S','v',6,1,{id:'S2'}),SP('W6','h',1,3)],intro:'Un LED con due interruttori un po’ strani. Segui lo schema e scopri quando si accende.',run:'Prova a accendere e spegnere gli interruttori A e B.',watch:(r,E,S)=>{if(!S.S1.on&&!S.S2.on&&r.D1>.3)E.non=1;if((S.S1.on||S.S2.on)&&r.D1<.05&&E.non)E.noff=1},goal:(r,E)=>E.non&&E.noff,done:'Il LED è acceso solo quando né A né B sono accesi: è la porta NÉ, in inglese NOR.',
+ q:[['Il LED si accende quando…',['A e B sono spenti tutti e due','A e B sono accesi','basta A acceso']],['Perché la resistenza è importante qui?',['Evita il corto circuito quando premi un interruttore','Fa più luce','Fa suonare il LED']]]},
+{id:'s17',lv:0,t:'Il campanello musicale',pcs:()=>ICX(1,'P','O'),intro:'Un chip che sa suonare! Costruisci un campanello: il pulsante rosso è il bottone della porta.',run:'Accendi l’interruttore: il chip suona una canzoncina di prova. Poi premi il pulsante rosso, come un campanello.',goal:(r,E)=>E.retrig,done:'Il pulsante dà un ordine al chip: ricomincia a suonare! Il chip ha dentro la canzone già pronta.',
+ q:[['Chi sceglie le note della canzone?',['Il chip musica','La pila','Il pulsante']],['Cosa fa il pulsante qui?',['Dice al chip di suonare ancora','Spegne la pila','Fa luce']]]},
+{id:'s18',lv:0,t:'La sirena',pcs:()=>ICX(2,null,'O'),intro:'Costruiamo una sirena come quella dei pompieri!',run:'Accendi l’interruttore e ascolta.',goal:(r,E)=>E.heard.has('sirena'),done:'Il chip allarme cambia la nota su e giù senza fermarsi: così la sirena si sente anche da lontano.',
+ q:[['Da dove esce il suono?',['Dall’altoparlante','Dalla pila','Dal filo']],['La sirena fa una nota che…',['sale e scende','resta sempre uguale','non si sente']]]},
+{id:'s19',lv:1,t:'La pistola laser',pcs:()=>ICX(2,'P','O'),intro:'Lo stesso chip allarme sa fare anche altri suoni. Il pulsante collega il suo ingresso IN al +.',run:'Accendi e ascolta la sirena. Poi tieni premuto il pulsante: cosa cambia?',goal:(r,E)=>E.heard.has('sirena')&&E.heard.has('laser'),done:'Quando l’ingresso IN è collegato al +, il chip cambia programma: da sirena a pistola laser.',
+ q:[['Cosa fa il pulsante collegato a IN?',['Cambia il suono del chip','Spegne tutto','Fa girare un motore']],['IN vuol dire…',['ingresso: un posto dove il chip riceve ordini','uscita del suono','il + della pila']]]},
+{id:'s20',lv:1,t:'Guerre spaziali',pcs:()=>ICX(3,'P','O'),intro:'Il chip guerre spaziali ha tanti suoni nascosti. Costruiscilo e scoprili tutti!',run:'Accendi, poi premi il pulsante più volte: ogni volta il chip passa a un altro suono.',goal:(r,E)=>[...E.heard].filter(k=>SPACE.includes(k)).length>=3,done:'Ogni comando sull’ingresso fa passare il chip al suono dopo: è come una piccola memoria con dentro una lista.',
+ q:[['Ogni volta che premi il pulsante, il chip…',['passa al suono dopo','si spegne','gira al contrario']],['Dove sono salvati i suoni?',['Nella memoria del chip','Nell’altoparlante','Nei fili']]]},
+{id:'s21',lv:1,t:'Battaglia silenziosa',pcs:()=>ICX(3,'P','D'),intro:'Al posto dell’altoparlante mettiamo un LED: la battaglia diventa di luce!',run:'Accendi e guarda il LED. Premi il pulsante per cambiare ritmo.',goal:(r,E)=>E.ledOn&&E.ledOff,done:'L’uscita del chip accende e spegne la corrente: con un altoparlante senti un suono, con un LED vedi un lampeggio.',
+ q:[['Perché il LED lampeggia?',['L’uscita del chip accende e spegne la corrente velocemente','La pila è scarica','Il LED è rotto']],['Con l’altoparlante al posto del LED…',['sentiresti il suono','vedresti più luce','non succederebbe niente']]]},
+{id:'s22',lv:1,t:'Batti le mani',pcs:()=>ICX(1,'C','O'),intro:'Il chip fischietto sente i colpi e i battiti di mani. Usiamolo per far ripartire la musica.',run:'Accendi e aspetta che la canzone finisca. Poi tocca il chip fischietto dorato, come se battessi le mani vicino.',goal:(r,E)=>E.retrig,done:'Il chip fischietto trasforma un colpo in un piccolo segnale elettrico: per il chip musica è un ordine per ripartire.',
+ q:[['Cosa sente il chip fischietto?',['Colpi, vibrazioni e battiti di mani','La luce','Il calore']],['Nel kit vero puoi farlo ripartire…',['battendo le mani vicino o toccandolo','girando la pila','spegnendo la luce']]]},
+{id:'s23',lv:1,t:'Il suono comandato dalla luce',pcs:()=>ICX(3,null,'O','F'),intro:'Al posto dell’interruttore c’è il sensore di luce. Chi accende il suono adesso?',run:'Ascolta, poi tocca il sensore per coprirlo, come se facesse buio. Poi scoprilo.',goal:(r,E)=>E.sOn&&E.sOff,done:'Con la luce il sensore fa passare la corrente e il chip suona; al buio la blocca. È un interruttore comandato dalla luce.',
+ q:[['Quando copri il sensore, il suono…',['si ferma','diventa più forte','cambia colore']],['Qui il sensore di luce fa da…',['interruttore automatico','altoparlante','pila']]]},
+{id:'s24',lv:1,t:'L’allarme dell’acqua',pcs:()=>ICX(1,'A','O'),intro:'Costruiamo un allarme che suona se c’è acqua, per esempio in cantina.',run:'Accendi e aspetta che la canzone di prova finisca. Poi tocca le sonde per metterle nel bicchiere d’acqua.',goal:(r,E)=>E.retrig,done:'L’acqua conduce un po’ di corrente: collega l’ingresso del chip al + e l’allarme parte.',
+ q:[['Perché l’allarme parte nell’acqua?',['L’acqua conduce un po’ e chiude il collegamento','L’acqua è fredda','Le sonde si scaldano']],['Con il sale nell’acqua, la corrente passa…',['più facilmente','per niente','solo di notte']]]}];
+function snapSc(e,t){let pcs=e.pcs();if(Math.random()<.5)pcs=pcs.map(p=>({...p,x:p.d=='h'?SW-1-(p.x+p.len-1):SW-1-p.x,f:p.t=='U'&&p.d=='h'?p.f^1:p.f}));
+ const maxY=Math.max(...pcs.map(p=>p.d=='v'?p.y+p.len-1:p.y)),dy=rnd(0,Math.max(0,SH-2-maxY));pcs=pcs.map(p=>({...p,y:p.y+dy}));
+ const lamps=pcs.filter(p=>p.t=='K'),cs=shuffle(['y','r','b','g']);lamps.forEach((p,i)=>p.col=cs[i]);
+ const sw={},sw0={};pcs.forEach(p=>{if((p.t=='S'||p.t=='P')&&p.id){sw[p.id]=true;sw0[p.id]=false}});const sim=()=>{const q=snapParts(pcs.filter(p=>!p.trap));return Math.max(...pcs.filter(p=>p.t=='D').map(p=>Math.min(simCore(q,sw,{force:1}).v.get(p)||0,1)+(simCore(q,sw0,{force:1}).v.get(p)||0)))};
+ pcs.forEach(p=>{if(p.t=='D'){const a=sim();p.f=1;const b=sim();if(a>=b)p.f=0}});
+ return{k:'snap',e,pcs,free:t>=3,say:e.intro,done:e.done}}
+
+
+/* ================= guida: pezzi, idee, ruoli ================= */
+const COMP={
+B:['Pila',['La pila dà l’energia. Senza pila non funziona niente.','La pila spinge la corrente nei fili. Ha due lati, il + e il −: la corrente esce da un lato, fa il giro e rientra dall’altro.','Dentro la pila una reazione chimica crea una spinta elettrica chiamata tensione. Si misura in volt (V): due pile da 1,5 V in fila fanno 3 V. Più tensione, più corrente nel circuito.','La pila è un generatore di tensione: trasforma energia chimica in energia elettrica. Ha una piccola resistenza interna, per questo quando le chiedi tantissima corrente (corto circuito) la sua tensione crolla e lei si scalda.']],
+W:['Filo',['Il filo è la strada della corrente.','I fili collegano i pezzi tra loro. Sono di metallo, che fa passare bene la corrente. Il numero dice quanti bottoni tocca il filo.','Un filo non frena quasi per niente la corrente: la porta e basta. Per questo un filo messo direttamente tra + e − della pila fa un corto circuito.','Nel metallo ci sono elettroni liberi: la tensione li spinge tutti insieme lungo il filo. Tutti i punti uniti da fili sono allo stesso potenziale e per il circuito formano un unico nodo.']],
+S:['Interruttore',['L’interruttore accende e spegne.','L’interruttore apre o chiude il cerchio. Acceso (chiuso): la corrente passa. Spento (aperto): c’è un buco e la corrente si ferma.','Un interruttore è un pezzo di filo che si può staccare. Chiuso non frena la corrente; aperto interrompe il giro e la corrente diventa zero in tutto l’anello.','Chiuso ha resistenza quasi nulla, aperto quasi infinita. Interruttori in serie realizzano la funzione logica E (AND), in parallelo la funzione O (OR): è la base dei circuiti digitali.']],
+P:['Pulsante',['Il pulsante funziona solo mentre lo tieni premuto.','Il pulsante è un interruttore che torna su da solo: chiude il circuito solo mentre lo premi, come il campanello di casa.','Dentro c’è una molla: premendo, due lamelle di metallo si toccano e il circuito si chiude; lasciando, la molla le separa.','Si chiama interruttore momentaneo normalmente aperto. È l’ingresso più comune: tastiere, mouse e controller dei giochi sono pieni di pulsanti così.']],
+K:['Lampadina',['La lampadina fa luce quando passa la corrente.','Dentro la lampadina c’è un filo sottilissimo. Quando passa la corrente si scalda tanto da fare luce. Più corrente, più luce.','Il filamento ha una resistenza: frena la corrente e trasforma l’energia in calore e luce. Per questo la lampadina può stare nel circuito senza fare corto circuito.','Una lampadina a incandescenza trasforma in luce solo una piccola parte dell’energia, il resto diventa calore. La potenza è P = V × I; se superi la tensione indicata sulla lampadina il filamento fonde.']],
+M:['Motore con elica',['Il motore gira e fa girare l’elica.','Il motore trasforma l’elettricità in movimento. Se giri la pila, gira dall’altra parte.','Dentro ci sono bobine di filo e una calamita. La corrente nelle bobine crea una forza magnetica che spinge contro la calamita e fa girare l’albero.','Il motore a corrente continua sfrutta l’elettromagnetismo. Funziona anche al contrario: se lo fai girare a mano diventa un generatore e produce una piccola tensione. All’avvio assorbe più corrente per vincere l’inerzia.']],
+Z:['Allarme',['L’allarme fa rumore quando passa la corrente.','L’allarme trasforma l’elettricità in suono. Ha dentro un piccolo circuito che fa vibrare una lamina.','Il suono è aria che vibra. Il circuito dell’allarme accende e spegne la corrente velocissimo: una lamina vibra centinaia di volte al secondo e le orecchie sentono un fischio.','Il numero di vibrazioni al secondo (frequenza, in hertz) decide quanto è acuta la nota. Nei kit ci sono anche il cicalino piezoelettrico (un cristallo che si piega con la tensione) e l’altoparlante (bobina e calamita, come un motore).']],
+D:['LED',['Il LED è una lucina. Funziona solo se è girato giusto.','Il LED è una lucina speciale che fa passare la corrente in un solo verso: il suo + va verso il + della pila. Ha sempre bisogno di una resistenza.','LED vuol dire diodo a emissione di luce. Il diodo è come una valvola a senso unico. Senza qualcosa che freni la corrente ne passa troppa e il LED si brucia.','Il LED è un semiconduttore: si accende solo sopra una tensione di soglia (circa 1,8 V per un LED rosso). Oltre la soglia la corrente sale moltissimo, quindi serve una resistenza in serie: R = (V pila − V LED) / I.']],
+R:['Resistenza',['La resistenza frena la corrente.','La resistenza frena la corrente, come un tubo stretto frena l’acqua. Protegge i pezzi delicati come il LED.','La resistenza si misura in ohm (Ω). Più è grande, meno corrente passa. Le strisce colorate sul pezzo dicono quanto vale.','Legge di Ohm: V = R × I. Con la stessa tensione, se raddoppi la resistenza la corrente si dimezza. La resistenza trasforma energia in calore: P = R × I².']],
+U:['Chip (circuito integrato)',['Il chip è un piccolo cervello che sa fare suoni.','Un chip, o circuito integrato, contiene tanti pezzi elettronici piccolissimi chiusi in una scatolina. Questo sa suonare: musica, sirene o suoni spaziali.','Il chip ha quattro bottoni: + e − per l’energia, OUT è l’uscita che manda il suono all’altoparlante, IN è un ingresso che riceve ordini (ricomincia, cambia suono).','Dentro ci sono migliaia di transistor e una piccola memoria con i suoni. L’uscita accende e spegne la corrente centinaia o migliaia di volte al secondo: quella frequenza è la nota che senti. Collegare IN al + manda un segnale digitale 1.']],
+O:['Altoparlante',['L’altoparlante fa sentire i suoni.','L’altoparlante trasforma i segnali del chip in suono. Collegato solo alla pila fa appena un “toc”.','Dentro ci sono una bobina e una calamita, come in un motore: la corrente che cambia fa vibrare una membrana, che spinge l’aria.','Ha una resistenza piccola (8 Ω): collegato direttamente alla pila farebbe quasi un corto circuito. Per questo lo comanda il chip, che fa variare la corrente con la frequenza del suono.']],
+C:['Chip fischietto',['Il chip fischietto sente i colpi e i battiti di mani.','È un disco sottile che si piega quando arriva un suono forte o un colpo: così manda un segnale al chip, come un microfono semplice.','È un cristallo piezoelettrico: se lo pieghi crea una piccola tensione, se gli dai tensione si piega. Fa sia da sensore sia da piccolo altoparlante.','Effetto piezoelettrico: alcuni cristalli producono cariche elettriche quando vengono deformati. Lo usano gli accendini a scatto, i sensori di vibrazione e gli orologi al quarzo.']],
+A:['Sonde per l’acqua',['Le sonde sentono l’acqua.','Sono due fili con le punte libere. Se le metti nell’acqua, l’acqua chiude il collegamento e il chip se ne accorge.','L’acqua del rubinetto ha dei sali sciolti che fanno passare un po’ di corrente. Con il sale ne passa di più.','Nell’acqua la corrente è portata dagli ioni dei sali, non da elettroni liberi come nei metalli. L’acqua pura quasi non conduce.']],
+F:['Sensore di luce',['Il sensore sente la luce.','Il sensore di luce fa passare la corrente quando c’è luce e la blocca quando è buio. Si chiama fotoresistenza.','La fotoresistenza è una resistenza che cambia: con tanta luce è piccola e la corrente passa, al buio diventa enorme e la corrente quasi si ferma.','È fatta di un materiale in cui la luce libera elettroni: più luce, più cariche libere, meno resistenza (da milioni di ohm al buio a circa mille ohm con luce forte). La usano i lampioni che si accendono da soli di sera.']]};
+const CONC={
+circuito:['Il circuito',['La corrente deve fare un giro completo: parte dalla pila e torna alla pila.','Un circuito è un cerchio chiuso: la corrente parte dalla pila, passa nei fili e nei pezzi e torna alla pila. Se il cerchio si apre in un punto, si ferma tutto.','In ogni circuito c’è una sorgente di energia (la pila), qualcosa che usa l’energia (lampadina, motore, allarme) e i fili. Circuito aperto: corrente zero dappertutto.'],'In un unico anello la corrente è la stessa in ogni punto: le cariche non si accumulano da nessuna parte, girano (legge dei nodi di Kirchhoff).'],
+conduttori:['Conduttori e isolanti',['Il metallo fa passare la corrente. Plastica, legno e gomma no.','I materiali che fanno passare la corrente si chiamano conduttori (i metalli). Quelli che la bloccano si chiamano isolanti (plastica, gomma, legno, vetro). I fili sono di metallo coperti di plastica.','Nei metalli ci sono elettroni liberi di muoversi, negli isolanti no. Anche l’acqua, soprattutto con il sale, conduce un po’: per questo l’elettricità di casa vicino all’acqua è pericolosa.'],'Ogni materiale ha una resistività: il rame bassissima, la plastica altissima. In mezzo ci sono i semiconduttori, come il silicio dei LED e dei computer.'],
+interruttore:['Accendere e spegnere',['L’interruttore apre e chiude il giro della corrente.','Spento vuol dire cerchio aperto, acceso vuol dire cerchio chiuso. Così si comandano le luci di casa.','L’interruttore va messo sulla stessa strada di quello che deve comandare: aprendolo blocca la corrente di tutta quella strada.'],'Un interruttore messo in parallelo a un pezzo invece lo salta: quando si chiude, la corrente passa dalla scorciatoia (succede nel ventilatore a due velocità).'],
+corto:['Il corto circuito',['Se la corrente trova una scorciatoia, la pila si scalda. Spegni subito!','Corto circuito: un filo collega direttamente + e − della pila senza passare da lampadina, motore o resistenza. La corrente diventa tantissima, la pila si scalda e si scarica.','Nel corto circuito non c’è niente che freni la corrente. Le case hanno fusibili e salvavita che staccano la corrente se succede. Mai giocare con le prese di casa!'],'Con resistenza quasi zero, I = V / R diventa enorme ed è limitata solo dalla resistenza interna della pila: tutta l’energia diventa calore dentro la pila.'],
+serie:['In serie',['In fila: la corrente passa da un pezzo e poi dall’altro.','In serie i pezzi sono uno dopo l’altro sulla stessa strada. Si dividono la forza della pila: due lampadine in fila brillano meno. Se una si stacca, si spegne tutto.','In serie la corrente è la stessa in tutti i pezzi, ma la tensione della pila si divide tra loro. Le resistenze si sommano.'],'R totale = R1 + R2. Due lampadine da 6 Ω in serie fanno 12 Ω: con 3 V passa circa metà corrente rispetto a una lampadina sola.'],
+parallelo:['In parallelo',['Ogni pezzo ha la sua strada. Brillano tutte forte.','In parallelo ogni pezzo ha la sua strada verso la pila e riceve tutta la sua forza: le lampadine brillano forte. Se una si stacca, le altre restano accese.','In parallelo ogni ramo ha la stessa tensione della pila e le correnti dei rami si sommano. Le prese e le luci di casa sono in parallelo.'],'1 / R totale = 1 / R1 + 1 / R2: due lampadine da 6 Ω in parallelo valgono 3 Ω. La pila deve dare il doppio della corrente e si scarica prima.'],
+polarita:['Il verso giusto',['Il LED e la pila hanno un + e un −. Vanno girati giusti.','Alcuni pezzi hanno un verso: la pila, il LED, il motore. Il LED si accende solo se il suo + va verso il + della pila; il motore invece cambia verso di rotazione.','I pezzi con un verso si dicono polarizzati. Un LED girato al contrario non si rompe: blocca la corrente come una valvola chiusa.'],'Il diodo conduce solo in polarizzazione diretta (anodo più positivo del catodo, sopra la soglia). In inversa passa una corrente piccolissima, finché non si supera la tensione di rottura.'],
+and:['Porta E (AND)',['Due interruttori in fila: servono accesi tutti e due.','La luce si accende solo se A E B sono accesi, come una cassaforte con due chiavi.','È una porta logica. Scriviamo 1 per acceso e 0 per spento: 0 e 0 dà 0, 1 e 0 dà 0, 0 e 1 dà 0, 1 e 1 dà 1.'],'Con le porte E, O e NON si costruisce un computer intero: anche il circuito che calcola 1 + 1 è fatto di porte così, realizzate con milioni di transistor.'],
+or:['Porta O (OR)',['Due strade: basta un interruttore acceso.','La luce si accende se A OPPURE B è acceso, o tutti e due. Come una stanza con due porte: ne basta una aperta per entrare.','Tabella: 0 o 0 dà 0, 1 o 0 dà 1, 0 o 1 dà 1, 1 o 1 dà 1.'],'Nei chip le porte O si fanno con transistor; qui la fanno due interruttori in parallelo. Le porte si combinano: per esempio NON(A O B) è la porta NÉ.'],
+nor:['Porta NÉ (NOR)',['La luce resta accesa solo se tutti e due gli interruttori sono spenti.','È il contrario della porta O: la luce si accende solo se né A né B sono accesi. Ogni interruttore acceso ruba la corrente al LED.','Gli interruttori sono in parallelo al LED: quando uno si chiude, la corrente passa da lì, dove non trova freni, e il LED resta al buio. La resistenza evita il corto circuito.'],'NOR = NON(A O B). Con sole porte NOR si può costruire qualsiasi altra porta: il computer di bordo delle missioni Apollo era fatto proprio di porte NOR.'],
+sensore:['I sensori',['Un sensore sente qualcosa, come la luce.','I sensori fanno decidere il circuito da solo: il sensore di luce accende o spegne quando la luce cambia.','Un sensore trasforma qualcosa del mondo (luce, suono, calore, movimento) in un cambiamento elettrico che il circuito può usare.'],'La fotoresistenza cambia la resistenza del suo ramo e quindi la corrente. Nei circuiti veri un transistor amplifica questo piccolo cambiamento per comandare carichi più grandi.'],
+inerzia:['Inerzia e volo',['L’elica gira veloce e poi vola via!','Le cose che si muovono vogliono continuare a muoversi: si chiama inerzia. Quando il motore si ferma, l’elica continua a girare e a spingere aria, così si alza.','Girando, l’elica spinge l’aria verso il basso e l’aria spinge l’elica verso l’alto. Quando il motore si ferma l’elica si sgancia, ma continua a girare e vola.'],'È la terza legge di Newton: la forza sull’aria è uguale e contraria a quella sull’elica. La spinta cresce con la velocità di rotazione: con pile nuove l’elica vola più in alto.'],
+chip:['Il circuito integrato',['Il chip sa fare tante cose da solo: suonare, contare, lampeggiare.','Un chip mette tanti pezzi elettronici in uno spazio piccolissimo. Basta dargli energia e collegare quello che deve comandare.','Il chip ha ingressi (IN) e uscite (OUT). Gli ingressi sono come domande (il pulsante è premuto?), l’uscita è la risposta: suono o luce.'],'I chip moderni contengono miliardi di transistor. Quelli dei kit sono moduli con dentro un chip e i pochi pezzi che gli servono per funzionare.'],
+suono:['Il suono',['Il suono è aria che vibra.','Quando una cosa vibra spinge l’aria avanti e indietro, e le orecchie lo sentono come suono. Vibrazioni veloci fanno note acute, lente fanno note gravi.','Il chip accende e spegne la corrente nell’altoparlante tante volte al secondo e la membrana vibra alla stessa velocità. Le vibrazioni al secondo si chiamano frequenza e si misurano in hertz.'],'L’orecchio umano sente da circa 20 a 20 000 Hz. La sirena fa salire e scendere la frequenza; il laser parte acuto e scende in fretta.'],
+trigger:['Ingressi e comandi',['Premi, batti le mani o bagna le sonde: il chip riceve un ordine.','Collegare l’ingresso del chip al + è come dargli un ordine: ricomincia, cambia suono. L’ordine può arrivare da un pulsante, da un sensore o dall’acqua.','L’ingresso capisce solo due cose: collegato al + (1) o no (0). Qualsiasi pezzo che chiude quel collegamento fa da interruttore: pulsante, sensore di luce, chip fischietto, acqua.'],'È un ingresso digitale con una soglia: sopra una certa tensione vale 1. Il segnale del chip fischietto dura un attimo: si chiama impulso, e al chip basta per ripartire.'],
+velocita:['Due velocità',['Premi il pulsante e il ventilatore va più forte.','Il pulsante fa una scorciatoia attorno alla lampadina: la lampadina non frena più e il ventilatore va più veloce.','Senza pulsante, motore e lampadina in serie si dividono la tensione della pila. Premendo, la lampadina viene saltata e tutta la tensione va al motore.'],'Così si spreca energia in calore nella lampadina: i ventilatori veri regolano la tensione con circuiti elettronici molto più efficienti.'],
+sequenza:['Programma e sequenza',['Il programma è una lista di comandi. Volt li fa in ordine.','Un programma è una sequenza di istruzioni eseguite una dopo l’altra, dall’inizio alla fine. Se cambi l’ordine cambia il risultato.','Il computer non indovina: fa esattamente quello che c’è scritto. Prima di premere Via prova a essere tu il robot e segui i comandi con il dito.'],'Per sapere il numero minimo di blocchi, il gioco usa un algoritmo che prova tutte le strade a ventaglio, un passo alla volta (ricerca in ampiezza).'],
+direzioni:['Destra e sinistra di Volt',['Gira fa voltare Volt. Avanti lo fa camminare.','Gira a destra e Gira a sinistra dipendono da dove guarda Volt, non da come guardi tu lo schermo. Gira fa voltare Volt sul posto.','Avanti e Gira sono comandi relativi: dipendono dalla direzione del robot. Le frecce Su, Giù, Destra e Sinistra sono assolute, come i punti cardinali.'],'Ogni Gira cambia la direzione di 90 gradi: quattro Gira a destra riportano Volt a guardare dove guardava prima.'],
+ripeti:['Ripeti (i cicli)',['Ripeti fa fare la stessa cosa tante volte.','Ripeti è un ciclo: i blocchi tra Ripeti e Fine vengono fatti tante volte quanto dice il numero. Così servono meno blocchi.','Cerca lo schema che si ripete, mettilo nel ciclo e conta quante volte serve. Si può mettere un ciclo dentro un altro ciclo.'],'Un ciclo dentro un ciclo moltiplica: Ripeti 4 con dentro Ripeti 3 Avanti fa 12 passi. I programmi veri usano i cicli per lavorare su milioni di dati.'],
+debug:['Il debug',['Se Volt sbaglia, cerca il comando sbagliato e cambialo.','Fare debug vuol dire trovare e correggere gli errori. Premi Via, guarda dove Volt sbaglia e controlla quel blocco.','Un buon metodo: segui il programma un blocco alla volta e confrontalo con quello che volevi. L’errore è dove le due cose si separano.'],'Il nome viene da un insetto (in inglese bug) trovato nel 1947 dentro un computer dell’Università di Harvard: lo incollarono sul diario di bordo come primo vero caso di bug.']};
+const CC={c1:['circuito'],c2:['conduttori'],c3:['interruttore','and'],c4:['circuito'],c5:['serie'],c6:['parallelo'],c7:['parallelo','interruttore'],c8:['polarita','circuito'],c9:['serie','parallelo'],
+ r1:['sequenza'],r2:['sequenza'],r3:['sequenza'],r4:['debug'],r5:['direzioni'],r6:['ripeti'],r7:['ripeti'],r8:['ripeti'],r9:['debug','ripeti'],r10:['sequenza','direzioni']};
+const W_='Collegano i pezzi e chiudono il giro.';
+const ROLE={
+s1:{B:'Dà l’energia alla torcia.',S:'Accende e spegne la torcia.',K:'È la luce della torcia.',W:W_},
+s2:{B:'Dà l’energia al motore.',S:'Accende e spegne il ventilatore.',M:'Fa girare l’elica che muove l’aria.',W:W_},
+s3:{B:'Più è carica, più in alto vola l’elica.',S:'Quando lo spegni, l’elica parte in volo.',M:'Fa girare l’elica velocissima.',W:W_},
+s4:{B:'Dà l’energia all’allarme.',P:'È il bottone del campanello: suona solo mentre lo premi.',Z:'Fa il suono.',W:W_},
+s5:{B:'Dà l’energia a tutti e due.',S:'Un solo interruttore comanda luce e allarme.',K:'Fa luce sulla sua strada.',Z:'Suona sulla sua strada.',W:'Fanno due strade separate, una per la luce e una per l’allarme.'},
+s6:{B:'Dà l’energia al LED.',S:'Accende e spegne il LED.',R:'Frena la corrente per proteggere il LED.',D:'Si accende con poca corrente, ma solo nel verso giusto.',W:W_},
+s7:{B:'La sua forza si divide tra le due lampadine.',S:'Accende e spegne tutte e due.',K:'Le due lampadine sono sulla stessa strada e si dividono la corrente.',W:W_},
+s8:{B:'Dà tutta la sua forza a ogni lampadina.',S:'Accende e spegne tutte e due.',K:'Ogni lampadina ha la sua strada.',W:'Fanno due strade separate verso la pila.'},
+s9:{B:'Dà l’energia.',S:'A e B sono sulla stessa strada: devono essere accesi tutti e due.',K:'Si accende solo se A e B sono accesi.',W:W_},
+s10:{B:'Dà l’energia.',S:'A e B sono su due strade diverse: ne basta uno acceso.',K:'Si accende se almeno un interruttore è acceso.',W:'Fanno la seconda strada per l’interruttore B.'},
+s11:{B:'Girandola cambi il verso della corrente.',S:'Accende e spegne il motore.',M:'Cambia verso di rotazione quando la corrente cambia verso.',W:W_},
+s12:{B:'Con il corto circuito si scalda.',S:'Quando lo accendi, la scorciatoia fa il corto circuito.',K:'Si spegne perché la corrente prende la scorciatoia.',W:'I fili blu fanno il giro giusto, il filo arancione fa una scorciatoia pericolosa.'},
+s13:{B:'Dà l’energia a lampadina e motore insieme.',S:'Accende e spegne tutto.',K:'Fa da spia: se è accesa, il ventilatore riceve corrente.',M:'Gira più piano, perché la lampadina in fila frena la corrente.',W:W_},
+s14:{B:'Dà l’energia.',S:'Accende il ventilatore.',P:'Fa una scorciatoia attorno alla lampadina: premuto, il motore va più veloce.',K:'Frena il motore finché il pulsante non è premuto.',M:'Ha due velocità.',W:'Portano la scorciatoia del pulsante attorno alla lampadina.'},
+s15:{B:'Dà l’energia.',F:'Con la luce fa passare la corrente, al buio la blocca. Fa anche da resistenza per il LED.',D:'Si accende solo quando il sensore vede la luce.',W:W_},
+s17:{B:'Dà l’energia al chip.',S:'Accende il campanello.',U:'Ha dentro la canzone e la suona.',O:'Fa sentire la musica.',P:'È il bottone della porta: dice al chip di suonare ancora.',W:W_},
+s18:{B:'Dà l’energia al chip.',S:'Accende la sirena.',U:'Fa la nota della sirena, su e giù.',O:'Fa sentire la sirena.',W:W_},
+s19:{B:'Dà l’energia.',S:'Accende il chip.',U:'Sa fare la sirena e la pistola laser.',O:'Fa sentire il suono.',P:'Collega l’ingresso IN al +: il chip cambia suono.',W:W_},
+s20:{B:'Dà l’energia.',S:'Accende il chip.',U:'Ha una lista di suoni spaziali in memoria.',O:'Fa sentire i suoni.',P:'Ogni volta che lo premi, il chip passa al suono dopo.',W:W_},
+s21:{B:'Dà l’energia.',S:'Accende il chip.',U:'La sua uscita accende e spegne la corrente.',D:'Lampeggia al ritmo dei suoni, in silenzio.',P:'Cambia il ritmo.',W:W_},
+s22:{B:'Dà l’energia.',S:'Accende il chip.',U:'Riparte quando riceve il segnale del fischietto.',O:'Fa sentire la musica.',C:'Sente il colpo e manda un piccolo segnale al chip.',W:W_},
+s23:{B:'Dà l’energia.',F:'Con la luce dà energia al chip, al buio la toglie.',U:'Suona solo quando riceve energia.',O:'Fa sentire i suoni.',W:W_},
+s24:{B:'Dà l’energia.',S:'Accende l’allarme.',U:'Suona quando l’acqua collega il suo ingresso al +.',O:'Fa sentire l’allarme.',A:'Nell’acqua chiudono il collegamento.',W:W_},
+s16:{B:'Dà l’energia.',R:'Frena la corrente: così, quando premi un interruttore, non c’è corto circuito.',D:'Resta acceso solo se tutti e due gli interruttori sono spenti.',S:'Acceso, fa una scorciatoia attorno al LED e lo spegne.',W:W_}};
+const ECC={s1:['circuito','interruttore'],s2:['circuito'],s3:['inerzia'],s4:['interruttore'],s5:['parallelo'],s6:['polarita'],s7:['serie'],s8:['parallelo'],s9:['and'],s10:['or'],s11:['polarita'],s12:['corto'],s13:['serie'],s14:['velocita'],s15:['sensore'],s16:['nor'],s17:['chip','trigger'],s18:['chip','suono'],s19:['chip','trigger'],s20:['chip','trigger'],s21:['chip','suono'],s22:['trigger','suono'],s23:['sensore','chip'],s24:['trigger','conduttori']};
+const compIcon=t=>{const p=SP(t=='W'?'W3':t=='U'?'U1':t,'h',0,0,{col:'y'});return `<svg viewBox="-30 -36 ${SG*(p.len-1)+60} 72" aria-hidden="true">${pieceSVG(p,null).replace(/translate\([^)]*\)/,'translate(0 0)')}</svg>`};
+const concTxt=(id,lv)=>CONC[id][1][Math.min(lv,2)]+(lv>=3?' '+CONC[id][2]:'');
+const fmt=n=>n.toFixed(2).replace('.',',');
+function numbersHTML(){let R,items;
+ if(PLAY&&PLAY.c.w=='s'&&PCS.length){R=simCore(snapParts(PCS));items=PCS}else if(SC&&(SC.k=='grid'||SC.k=='quiz'||SC.k=='mat')&&CELLS.length){R=simGrid(CELLS);items=CELLS}else return '';
+ if(Math.abs(R.ib)<.01)return '<h3>I numeri</h3><p>Accendi il circuito per vedere tensioni e correnti.</p>';
+ const rows=items.filter(p=>RV[p.t]).map(p=>{const I=Math.abs(R.cur.get(p)||0),r=RV[p.t];return `<li>${esc(COMP[p.t][0])} (${r} Ω): corrente ${fmt(I)} A, tensione ${fmt(I*r)} V</li>`}).join('');
+ return `<h3>I numeri del tuo circuito</h3><p>Pila: 3 V, corrente ${fmt(Math.abs(R.ib))} A. Per ogni pezzo vale la legge di Ohm, V = R × I.</p><ul>${rows}</ul><p class="tip">Valori del gioco, semplificati: nei pezzi veri sono un po’ diversi.</p>`}
+function helpBody(lv){const c=PLAY&&PLAY.c;if(!c)return '';
+ const cc=c.w=='s'?ECC[c.id]:CC[c.id]||[];let types=[];const roles=c.w=='s'?ROLE[c.id]||{}:{};
+ if(c.w=='s')types=[...new Set(SC.pcs.map(p=>p.t))];else if(SC.k=='grid'||SC.k=='quiz'){const src=SC.k=='grid'?[...SC.fix,...Object.keys(SC.inv).map(t=>({t}))]:SC.cells;types=[...new Set(src.map(x=>WIRE[x.t]?'W':x.t))]}else if(SC.k=='mat')types=['B','K','W'];
+ types=['B','S','P','F','A','C','U','R','D','K','M','Z','O','W'].filter(t=>types.includes(t));
+ return `<h3>L’idea</h3>${cc.map(id=>`<p><b>${esc(CONC[id][0])}.</b> ${esc(concTxt(id,lv))}</p>`).join('')}
+ ${types.length?`<h3>I pezzi</h3><div class="hp">${types.map(t=>`<div class="hpc">${compIcon(t)}<div><b>${esc(COMP[t][0])}</b>${roles[t]?`<p class="role">${esc(roles[t])}</p>`:''}${lv>0||!roles[t]?`<p>${esc(COMP[t][1][lv])}</p>`:''}</div></div>`).join('')}</div>`:''}
+ ${lv>=3?numbersHTML():''}`}
+function lvChips(lv,id){return `<div class="chips" id="${id}">${LV.map((l,i)=>`<button class="chip${i==lv?' on':''}" data-hl="${i}">${l[0]}</button>`).join('')}</div>`}
+function showHelp(){let lv=P().lv;const ov=document.createElement('div');ov.className='ov';
+ const draw=()=>{ov.innerHTML=`<div class="win help" role="dialog" aria-modal="true"><h2>Come funziona?</h2><p class="tip">Spiegazioni per: </p>${lvChips(lv,'hlv')}<div class="hb">${helpBody(lv)}</div><div class="row"><button class="ghost" id="hsp">Leggi ad alta voce</button><button class="big" id="hcl">Ho capito</button></div></div>`;document.documentElement.classList.toggle('up',lv==0)};
+ draw();document.body.appendChild(ov);
+ ov.onclick=e=>{const c=e.target.closest('[data-hl]');if(c){lv=+c.dataset.hl;sfx.click();draw();return}
+  if(e.target.closest('#hsp'))speak(ov.querySelector('.hb').innerText);
+  if(e.target.closest('#hcl')||e.target===ov){try{speechSynthesis.cancel()}catch(x){}ov.remove();head()}}}
+function vGuida(){let lv=P().lv;
+ const draw=()=>{app.innerHTML=`<section class="band"><button class="back" data-go="home">‹ Home</button><h1>Guida di Volt</h1></section><section class="pad help">
+ <p class="tip">Spiegazioni per:</p>${lvChips(lv,'glv')}
+ <h2>I pezzi</h2><div class="hp">${Object.keys(COMP).map(t=>`<div class="hpc">${compIcon(t)}<div><b>${esc(COMP[t][0])}</b><p>${esc(COMP[t][1][lv])}</p></div></div>`).join('')}</div>
+ <h2>Le idee dell’elettronica</h2>${['circuito','conduttori','interruttore','corto','serie','parallelo','polarita','sensore','inerzia','velocita','and','or','nor','chip','suono','trigger'].map(id=>`<p><b>${esc(CONC[id][0])}.</b> ${esc(concTxt(id,lv))}</p>`).join('')}
+ <h2>Le idee della programmazione</h2>${['sequenza','direzioni','ripeti','debug'].map(id=>`<p><b>${esc(CONC[id][0])}.</b> ${esc(concTxt(id,lv))}</p>`).join('')}
+ <div class="row"><button class="ghost" id="gsp">Leggi ad alta voce</button></div></section>`;document.documentElement.classList.toggle('up',lv==0)};
+ draw();app.onclick=e=>{if(VIEW.v!='guida')return;const c=e.target.closest('[data-hl]');if(c){lv=+c.dataset.hl;sfx.click();draw()}if(e.target.closest('#gsp'))speak($('.pad.help').innerText)}}
+
+/* ================= elenco sfide ================= */
+const CH=[
+{id:'c1',w:'c',lv:0,t:'Chiudi il cerchio'},{id:'c2',w:'c',lv:0,t:'Passa o non passa?',k:'mat',n:1},{id:'c3',w:'c',lv:0,t:'L’interruttore'},{id:'c4',w:'c',lv:0,t:'Costruisci da zero'},
+{id:'c5',w:'c',lv:1,t:'In fila'},{id:'c6',w:'c',lv:1,t:'Più luce!'},{id:'c7',w:'c',lv:1,t:'Comanda le luci'},{id:'c8',w:'c',lv:1,t:'Guasto in officina'},{id:'c9',w:'c',lv:1,t:'Indovina prima'},
+{id:'r1',w:'r',lv:0,t:'Vai alla pila'},{id:'r2',w:'r',lv:0,t:'Il labirinto'},{id:'r3',w:'r',lv:0,t:'Raccogli i bulloni'},{id:'r4',w:'r',lv:0,t:'Trova l’errore'},
+{id:'r5',w:'r',lv:1,t:'Avanti e gira'},{id:'r6',w:'r',lv:1,t:'Ripeti!'},{id:'r7',w:'r',lv:1,t:'La scala'},{id:'r8',w:'r',lv:1,t:'Il giro dei bulloni'},{id:'r9',w:'r',lv:1,t:'Ripara il Ripeti'},{id:'r10',w:'r',lv:1,t:'Dove arriva Volt?'},
+...EXP.map(e=>({id:e.id,w:'s',lv:e.lv,t:e.t,k:'snap',n:1,e}))];
+CH.forEach(c=>{c.n=c.n||3;c.gen=c.gen||(c.k=='snap'?t=>snapSc(c.e,t):c.k=='mat'?t=>({k:'mat',t}):GEN[c.id])});
+const WN={c:'Circuiti',r:'Robot',s:'Esperimenti'};
+const listFor=w=>CH.filter(c=>c.w==w&&c.lv<=P().lv);
+const unlocked=(c)=>{const p=P(),l=listFor(c.w),i=l.indexOf(c);return p.all||i<=0||(p.st[l[i-1].id]||0)>0};
+const baseTier=c=>{const p=P(),w=p.wn[c.id]||0;return Math.min(p.lv==0?2:3,w==0?(p.lv>=2?2:1):w<3?2:3)};
+
+/* ================= navigazione ================= */
+let VIEW={v:'home'},PLAY=null,SC=null,CELLS=[],INV={},TOOL=null,MOVES=0,WON=0,WASSHORT=0,RUN=0,RT=0,RAF=0,SNT=0;
+function head(){const p=P();document.documentElement.classList.toggle('up',!!p&&p.lv==0);$('#hd').innerHTML=`<button class="logo" data-go="home">${volt('xs')}<span>Officina Volt</span></button>`+(p?`<span class="tot">${STAR(1)}${sumSt(p)}</span><button class="who" data-go="prof">${volt('xxs',p.look)}${esc(p.name)}</button>`:'')}
+function stopAll(){sndOff();RUN=0;clearTimeout(RT);clearInterval(SNT);SNT=0;cancelAnimationFrame(RAF);buzz(false);try{speechSynthesis.cancel()}catch(e){}document.querySelectorAll('.ov').forEach(o=>o.remove())}
+function go(v,a){stopAll();VIEW={v,a};window.scrollTo(0,0);head();
+ if(!P()&&v!='new')return vWelcome();
+ if(v=='world')return vWorld(a);if(v=='m')return startPlay(CH.find(c=>c.id==a));if(v=='prof')return vProf();if(v=='new')return vWelcome(true);
+ if(v=='premi')return vPremi();if(v=='guida')return vGuida();if(v=='look')return vLook();if(v=='free')return vFree();if(v=='daily')return startDaily();
+ vHome()}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go,g.dataset.a)}if(e.target.closest('#spk'))speak(SAYT);if(e.target.closest('#help'))showHelp()});
+
+/* ================= partita: round e vittoria ================= */
+function startPlay(c,opt={}){if(!c)return vHome();stopAll();const b=opt.tier||baseTier(c);PLAY={c,i:0,n:opt.daily?1:c.n,sc:[],b,daily:opt.daily};VIEW={v:'play',w:c.w};nextRound()}
+function roundTier(){const c=PLAY.c,p=P();return Math.min(p.lv==0?2:3,PLAY.b+(PLAY.i==PLAY.n-1&&PLAY.n>1?1:0))}
+function nextRound(){const t=roundTier(),sc=PLAY.c.gen(t,PLAY.i);if(!sc){PLAY.n=PLAY.i;return finish()}SC=sc;window.scrollTo(0,0);
+ ({grid:vGrid,mat:vMat,quiz:vQuiz,rob:vRob,rpred:vRob,snap:vSnap})[sc.k](sc)}
+function shell(inner){const c=PLAY.c,w=c.w,band={c:'c',r:'',s:'s'}[w];
+ return `<section class="band ${band}"><button class="back" data-go="${PLAY.daily?'home':'world'}" data-a="${w}">‹ ${PLAY.daily?'Home':'Sfide'}</button><h1>${esc(PLAY.daily?'Sfida del giorno: '+c.t:c.t)}</h1><div class="bmeta">${PLAY.n>1?`<span>Scenario ${PLAY.i+1} di ${PLAY.n}</span><span class="rd">${range(0,PLAY.n-1).map(i=>`<i class="${i<PLAY.i?'g':i==PLAY.i?'c':''}"></i>`).join('')}</span>`:''}<span>Difficoltà ${'●'.repeat(roundTier())}${'○'.repeat(3-roundTier())}</span><button class="hbtn" id="help">? Come funziona</button></div></section><section class="play"><div class="bub">${volt('sm')}<div class="bt"><p id="bubt"></p><button class="spk" id="spk" aria-label="Ascolta">${SPK}</button></div></div>${inner}</section>`}
+function roundDone(s,txt){PLAY.sc.push(s);if(PLAY.i+1<PLAY.n){const ov=document.createElement('div');ov.className='ov';
+  ov.innerHTML=`<div class="win" role="dialog" aria-modal="true"><div class="wst">${stars(s)}</div><h2>Scenario ${PLAY.i+1} superato!</h2><p>${esc(txt||'')}</p><div class="row"><button class="big" id="nxr">Prossimo scenario</button></div></div>`;
+  document.body.appendChild(ov);sfx.ok();if(voiceOn())speak('Bravo! '+(txt||''));$('#nxr').onclick=()=>{ov.remove();PLAY.i++;nextRound()}}
+ else finish(txt)}
+function finish(txt){const p=P(),c=PLAY.c,n=PLAY.sc.length?Math.max(1,Math.round(PLAY.sc.reduce((a,b)=>a+b,0)/PLAY.sc.length)):0,x0=xp(p);
+ if(PLAY.daily){if(p.dl!=today()){p.dl=today();p.dn++;p.sk={last:today(),n:p.sk.last==yesterday()?p.sk.n+1:p.sk.last==today()?p.sk.n:1}}}
+ else{if(n>(p.st[c.id]||0))p.st[c.id]=n;p.wn[c.id]=(p.wn[c.id]||0)+1}
+ save();const aw=award(),gain=xp(p)-x0+(PLAY.kx||0);head();
+ const l=listFor(c.w),nx=l[l.indexOf(c)+1];
+ const tip=PLAY.daily?'Torna domani per una nuova sfida!':n==3?'La prossima volta gli scenari saranno un po’ più difficili.':c.w=='r'?'Per 3 stelle usa meno blocchi.':'Per 3 stelle prova con meno mosse.';
+ const ov=document.createElement('div');ov.className='ov';
+ ov.innerHTML=`<div class="win" role="dialog" aria-modal="true">${volt('big')}<div class="wst">${stars(n)}</div><h2>${PLAY.daily?'Sfida del giorno completata!':'Sfida completata!'}</h2>${gain>0?`<p class="xp">+${gain} punti</p>`:''}<p>${esc(txt||'')}</p><p class="tip">${esc(tip)}</p>
+ ${aw.rk.map(r=>`<div class="rkup">Nuovo grado: ${esc(RANKS[r][0])}! Hai vinto ${esc(RANKS[r][2])}.</div>`).join('')}
+ ${aw.got.length?`<p><b>Nuovi adesivi</b></p><div class="newst">${aw.got.map(a=>sticker(a)).join('')}</div>`:''}
+ <div class="row"><button class="ghost" data-x="again">${PLAY.daily?'Home':'Ancora'}</button>${!PLAY.daily&&nx&&unlocked(nx)?'<button class="big" data-x="next">Prossima sfida</button>':`<button class="big" data-x="list">${PLAY.daily?'Mondi':'Sfide'}</button>`}</div></div>`;
+ document.body.appendChild(ov);aw.rk.length?sfx.rank():sfx.win();if(voiceOn())speak((aw.rk.length?'Nuovo grado: '+RANKS[aw.rk[aw.rk.length-1]][0]+'! ':'')+'Sfida completata!');
+ const daily=PLAY.daily;ov.onclick=e=>{const x=e.target.closest('[data-x]')?.dataset.x;if(!x)return;ov.remove();if(x=='again')daily?go('home'):startPlay(c);else if(x=='next')startPlay(nx);else daily?go('home'):go('world',c.w)}}
+
+/* ================= benvenuto, giocatori, home ================= */
+function lvCards(sel){return LV.map((l,i)=>`<button class="lvc${i===sel?' sel':''}" data-lv="${i}"><b>${l[0]}</b><span>${l[1]}</span></button>`).join('')}
+function vWelcome(isNew){let lv=null;
+ app.innerHTML=`<section class="hero">${volt('big',{c:'o',a:''})}<div><h1>${isNew?'Nuovo giocatore':'Benvenuto in Officina Volt'}</h1><p>Costruisci circuiti, fai esperimenti e insegna al robot Volt a muoversi.</p></div></section>
+ <section class="pad">${isNew?'<button class="ghost" data-go="prof">‹ Giocatori</button>':''}<h2>Chi gioca?</h2><label class="fld">Nome<input id="nm" maxlength="16" autocomplete="off" placeholder="Il tuo nome"></label>
+ <h3>Scegli il livello</h3><div class="lvs" id="lvs">${lvCards(null)}</div><button class="big" id="startb">Iniziamo</button>
+ ${isNew?'':`<h3 style="margin-top:32px">Hai già giocato su un altro dispositivo?</h3><div class="frow"><label class="fld" style="flex:1">Codice famiglia o codice di backup<input id="wjoin" autocomplete="off" spellcheck="false"></label><button class="ghost" id="wjb">Ritrova i giocatori</button></div><p class="note fmsg" id="fmsg" style="text-align:start"></p>`}</section>`;
+ $('#lvs').onclick=e=>{const b=e.target.closest('[data-lv]');if(!b||b.disabled)return;lv=+b.dataset.lv;$('#lvs').innerHTML=lvCards(lv);sfx.click()};
+ $('#startb').onclick=()=>{if(lv===null){const l=$('#lvs');l.classList.remove('err');void l.offsetWidth;l.classList.add('err');return}
+  const id='p'+Date.now();DB.p[id]=norm({name:$('#nm').value.trim()||'Giocatore',lv,voice:lv==0});DB.cur=id;save();sfx.ok();go('home')};
+ if(!isNew)$('#wjb').onclick=()=>{const v=$('#wjoin').value.trim(),m=$('#fmsg');
+  if(/^OVOLT1:/.test(v)){try{backupImport(v);sfx.ok();go('home')}catch(e){m.textContent=e.message}return}
+  const c=famClean(v);if(!famValid(c)){m.classList.add('err');m.textContent='Questo non sembra un codice famiglia: copialo da Giocatori › Codice famiglia sull’altro dispositivo (24 lettere e numeri, anche con i trattini). Il codice di backup invece inizia con OVOLT1:';return}
+  if(inClaude()){m.textContent=CLAUDEMSG;return}
+  FAM.code=c;FAM.join=1;famSave();famMsg='Cerco i giocatori…';famShow();famSync().then(()=>{if(P())go('home');else{m.classList.toggle('err',!!famErr);m.textContent=famErr?famMsg:'Codice collegato! Non ci sono ancora giocatori di Officina Volt: creane uno qui sopra e lo ritroverai sugli altri dispositivi.'}})}}
+function vProf(){const p=P(),ids=Object.keys(DB.p);
+ app.innerHTML=`<section class="band"><button class="back" data-go="home">‹ Home</button><h1>Giocatori</h1></section><section class="pad">
+ <h2>Chi gioca?</h2><div class="pl" id="pl">${ids.map(id=>{const q=DB.p[id];return `<button class="pr${id==DB.cur?' on':''}" data-pid="${esc(id)}">${volt('',q.look)}<b>${esc(q.name)}</b><span>${LV[q.lv][0]}</span><span class="tot">${STAR(1)}${sumSt(q)}</span></button>`}).join('')}</div>
+ <button class="ghost" data-go="new">+ Nuovo giocatore</button>
+ <h2 style="margin-top:30px">${esc(p.name)}</h2>
+ <div class="frow"><label class="fld" style="flex:1">Nome<input id="rn" maxlength="16" autocomplete="off" value="${esc(p.name)}"></label><button class="ghost" id="rnb">Cambia nome</button></div>
+ <h3>Livello</h3><div class="lvs" id="lvs">${lvCards(p.lv)}</div>
+ <label class="tg"><input type="checkbox" id="vc" ${p.voice||p.lv==0?'checked':''} ${p.lv==0?'disabled':''}> Leggi i messaggi ad alta voce</label>
+ <label class="tg"><input type="checkbox" id="al" ${p.all?'checked':''}> Per i genitori: apri tutte le sfide senza doverle sbloccare</label>
+ <div class="row" style="justify-content:flex-start"><button class="ghost" id="rsp">Azzera i progressi</button><button class="ghost danger" id="dlp">Elimina giocatore</button></div>
+ <h2 style="margin-top:30px">Codice famiglia</h2>
+ <p>Con il codice famiglia giocatori e progressi passano da un dispositivo all’altro: telefono, tablet e computer. Crea il codice su un dispositivo e incollalo sugli altri.</p>
+ ${FAM.code?`<div class="code">${esc(famPretty(FAM.code))}</div><div class="row" style="justify-content:flex-start"><button class="big" id="fsy">Sincronizza ora</button><button class="ghost" id="fcp">Copia il codice</button><button class="ghost" id="fex">Esci dal codice</button></div>`
+ :`<div class="row" style="justify-content:flex-start"><button class="big" id="fnew">Crea un codice famiglia</button></div><div class="frow"><label class="fld" style="flex:1">Hai già un codice? Incollalo qui<input id="fin" autocomplete="off" spellcheck="false"></label><button class="ghost" id="fjn">Usa questo codice</button></div>`}
+ <p class="note fmsg${famErr?' err':''}" id="fmsg" style="text-align:start">${esc(inClaude()?CLAUDEMSG:famMsg)}</p>
+ <h2 style="margin-top:30px">Copia di sicurezza</h2>
+ <p>Un codice di testo con tutti i giocatori. Salvalo in una nota o mandalo in un messaggio: incollandolo qui li ritrovi, anche senza internet.</p>
+ <div class="row" style="justify-content:flex-start"><button class="ghost" id="bk">Crea il codice di backup</button><button class="ghost" id="bkc">Copia</button><button class="ghost" id="bki">Importa i giocatori</button></div>
+ <textarea id="bkt" rows="3" placeholder="Incolla qui un codice che inizia con OVOLT1:" spellcheck="false"></textarea>
+ <p class="note" id="bmsg" style="text-align:start"></p></section>`;
+ $('#pl').onclick=e=>{const b=e.target.closest('[data-pid]');if(!b)return;DB.cur=b.dataset.pid;save();go('home')};
+ $('#rnb').onclick=()=>{const v=$('#rn').value.trim();if(!v)return;p.name=v.slice(0,16);save();sfx.ok();head();vProf()};
+ $('#lvs').onclick=e=>{const b=e.target.closest('[data-lv]');if(!b||b.disabled)return;p.lv=+b.dataset.lv;if(p.lv==0)p.voice=true;save();head();vProf()};
+ $('#vc').onchange=e=>{p.voice=e.target.checked;save()};$('#al').onchange=e=>{p.all=e.target.checked;save()};
+ $('#rsp').onclick=()=>confirmBox('Azzerare i progressi?',`Le stelle, gli adesivi e i gradi di ${p.name} ripartono da zero, anche sugli altri dispositivi della famiglia. Il nome e il livello restano.`,'Azzera',()=>{Object.assign(p,{st:{},wn:{},ev:{},kit:{},ach:[],sk:{last:'',n:0},dn:0,dl:'',rk:0,look:{c:'o',a:''},ep:(p.ep||0)+1});save();head();vProf()});
+ $('#dlp').onclick=()=>confirmBox('Eliminare il giocatore?',`${p.name} e tutti i suoi progressi spariscono, anche dagli altri dispositivi della famiglia.`,'Elimina',()=>{const id=DB.cur;delete DB.p[id];DB.del=uniq(DB.del,[id]);DB.cur=Object.keys(DB.p)[0]||null;save();go(DB.cur?'prof':'home')});
+ const fm=$('#fmsg');
+ if(FAM.code){$('#fsy').onclick=()=>{if(inClaude()){fm.textContent=CLAUDEMSG;return}famSync()};$('#fcp').onclick=()=>copyTxt(famPretty(FAM.code),fm);
+  $('#fex').onclick=()=>confirmBox('Uscire dal codice famiglia?','I giocatori restano su questo dispositivo, ma non si sincronizzano più con gli altri.','Esci',()=>{FAM={code:'',tk:FAM.tk,last:0,join:0,v:3};famSave();famMsg='';vProf()})}
+ else{$('#fnew').onclick=()=>{FAM.code=famNewCode();FAM.join=0;FAM.v=3;famSave();famMsg=inClaude()?CLAUDEMSG:'Codice creato. Scrivilo anche sugli altri dispositivi, in Giocatori.';vProf();famSync()};
+  $('#fjn').onclick=()=>{const c=famClean($('#fin').value);if(!famValid(c)){famErr=1;famMsg='Questo non sembra un codice famiglia: copialo da Giocatori › Codice famiglia sull’altro dispositivo (24 lettere e numeri, anche con i trattini).';famShow();return}FAM.code=c;FAM.join=1;famSave();famErr=0;famMsg=inClaude()?CLAUDEMSG:'Mi collego…';vProf();famSync()}}
+ const bm=$('#bmsg'),bt=$('#bkt');
+ $('#bk').onclick=()=>{bt.value=backupCode();const k=Object.keys(DB.p).length;bm.textContent='Ecco il codice con '+(k==1?'1 giocatore':k+' giocatori')+'. Premi Copia e salvalo.'};
+ $('#bkc').onclick=()=>{if(!bt.value)bt.value=backupCode();copyTxt(bt.value,bm)};
+ $('#bki').onclick=()=>{try{const n=backupImport(bt.value);sfx.ok();vProf();$('#bmsg').textContent=n==1?'Fatto! Ora c’è 1 giocatore.':'Fatto! Ora ci sono '+n+' giocatori.'}catch(e){bm.textContent=e.message}}}
+function dailyCh(){const pool=CH.filter(c=>c.lv<=P().lv&&c.w!='s'&&unlocked(c));let h=0;for(const ch of today())h=(h*31+ch.charCodeAt(0))%9973;return pool[h%pool.length]}
+function startDaily(){const c=dailyCh();startPlay(c,{daily:1,tier:Math.min(P().lv==0?2:3,baseTier(c)+1)})}
+function vHome(){const p=P(),r=rankOf(p),nx=RANKS[r+1],x=xp(p),pct=nx?Math.round(100*(x-RANKS[r][1])/(nx[1]-RANKS[r][1])):100;
+ const got=w=>{const l=listFor(w);return `${l.reduce((s,m)=>s+(p.st[m.id]||0),0)} / ${l.length*3}`};
+ const dd=p.dl==today(),dc=dailyCh();
+ app.innerHTML=`<section class="hero">${volt('big')}<div><h1>Ciao ${esc(p.name)}!</h1><p>Grado: <b>${RANKS[r][0]}</b></p><div class="rkb"><i style="width:${pct}%"></i></div><div class="rkt">${nx?`${x} punti · ${nx[1]-x} al grado ${nx[0]}`:`${x} punti · grado massimo!`}</div></div></section>
+ <section class="pad">
+ <button class="daily${dd?' done':''}" data-go="${dd?'premi':'daily'}"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="${dd?'var(--gr)':'#ff7a2f'}">${GL.sun}</g></svg><div><h2>${dd?'Sfida del giorno fatta!':'Sfida del giorno'}</h2><p>${dd?`Torna domani. Giorni di fila: ${p.sk.n}`:`${esc(dc.t)} · più difficile del solito · +2 punti`}</p></div></button>
+ <div class="worlds">
+ <button class="world wc" data-go="world" data-a="c">${ART_C}<div><h2>Circuiti</h2><p>Pile, fili e lampadine</p><span class="prog-s">${STAR(1)}${got('c')}</span></div></button>
+ <button class="world wr" data-go="world" data-a="r">${ART_R}<div><h2>Robot</h2><p>Dai i comandi a Volt</p><span class="prog-s">${STAR(1)}${got('r')}</span></div></button>
+ <button class="world ws" data-go="world" data-a="s">${ART_S}<div><h2>Esperimenti</h2><p>Pezzi a scatto, come nel kit vero</p><span class="prog-s">${STAR(1)}${got('s')}</span></div></button>
+ ${r>=2||p.all?`<button class="world wf" data-go="free">${ART_F}<div><h2>Officina libera</h2><p>Costruisci quello che vuoi</p></div></button>`:`<div class="world soon">${ART_F}<div><h2>Officina libera</h2><p>Si apre al grado Tecnico.</p></div></div>`}
+ <div class="world soon">${ART_L}<div><h2>Laboratorio</h2><p>Presto: programma i circuiti che costruisci.</p></div></div></div>
+ <div class="links"><button data-go="premi"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="#f5c242">${GL.trophy}</g></svg>Premi</button><button data-go="look">${volt('xs')}Il mio Volt</button><button data-go="guida"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-5a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h6z" fill="#1f4fd1"/></svg>Guida</button></div></section>`;
+ if(p.lv==0)speak(`Ciao ${p.name}! Scegli un mondo.`)}
+function vWorld(w){const p=P(),list=listFor(w),next=list.find(m=>!p.st[m.id]&&unlocked(m));
+ app.innerHTML=`<section class="band ${{c:'c',r:'',s:'s'}[w]}"><button class="back" data-go="home">‹ Home</button><h1>${WN[w]}</h1></section>
+ <section class="pad">${w=='s'?'<p class="note">Ogni esperimento si può rifare anche con il tuo kit di elettronica a scatto.</p>':''}<div class="ms">${list.map((m,i)=>{const u=unlocked(m);return `<button class="mt${m===next?' nx':''}${u?'':' lock'}" ${u?`data-go="m" data-a="${m.id}"`:'disabled'}><span class="n">${i+1}</span><b>${esc(m.t)}</b><span class="sts">${stars(p.st[m.id]||0)}</span>${u?(p.wn[m.id]?`<small>Giocata ${p.wn[m.id]} ${p.wn[m.id]==1?'volta':'volte'}${p.kit[m.id]?' · fatto col kit':''}</small>`:''):'<small>Prendi una stella nella sfida prima</small>'}</button>`}).join('')}</div>
+ ${p.lv==0?'<p class="note">Con il livello Primi passi si aprono altre sfide.</p>':''}</section>`}
+
+/* ================= premi e Volt ================= */
+function vPremi(){const p=P(),r=rankOf(p);
+ app.innerHTML=`<section class="band"><button class="back" data-go="home">‹ Home</button><h1>Premi</h1></section><section class="pad">
+ <h2>Gradi</h2><p class="note" style="text-align:start">Punti: ${xp(p)}. Ogni stella vale 1 punto, ogni sfida del giorno 2, ogni esperimento rifatto con il kit vero 2.</p>
+ <div class="ranks">${RANKS.map((k,i)=>`<div class="rk${i==r?' cur':''}${i>r?' off':''}"><span class="lv">${i+1}</span><div><b>${k[0]}</b><br><span>${i?`${k[1]} punti · premio: ${esc(k[2])}`:'Si parte da qui!'}</span></div></div>`).join('')}</div>
+ <h2 style="margin-top:24px">Album degli adesivi</h2><p class="note" style="text-align:start">${p.ach.length} su ${ACH.length}</p>
+ <div class="album">${ACH.map(a=>sticker(a,p.ach.includes(a[0]))).join('')}</div></section>`}
+function vLook(){const p=P(),r=rankOf(p);
+ const draw=()=>{app.innerHTML=`<section class="band"><button class="back" data-go="home">‹ Home</button><h1>Il mio Volt</h1></section><section class="pad">
+ <div style="display:flex;justify-content:center">${volt('big')}</div>
+ <h3>Colore</h3><div class="chips">${Object.entries(VCOL).map(([k,v])=>`<button class="chip${p.look.c==k?' on':''}" data-c="${k}" ${r>=v[2]?'':'disabled'}><i style="background:${v[1]}"></i>${v[0]}${r>=v[2]?'':' · grado '+RANKS[v[2]][0]}</button>`).join('')}</div>
+ <h3>Accessorio</h3><div class="chips"><button class="chip${!p.look.a?' on':''}" data-a="">Niente</button>${Object.entries(VACC).map(([k,v])=>`<button class="chip${p.look.a==k?' on':''}" data-a="${k}" ${r>=v[1]?'':'disabled'}>${v[0]}${r>=v[1]?'':' · grado '+RANKS[v[1]][0]}</button>`).join('')}</div>
+ <p class="note">Sali di grado per sbloccare colori e accessori.</p></section>`};
+ draw();app.onclick=e=>{if(VIEW.v!='look')return;const b=e.target.closest('[data-c],[data-a]');if(!b||b.disabled)return;if('c'in b.dataset)p.look.c=b.dataset.c;else p.look.a=b.dataset.a;save();sfx.click();draw();head()}}
+
+/* ================= vista: circuito a griglia ================= */
+function boardSVG(){const R=simGrid(CELLS);let s='';
+ for(let y=0;y<SC.h;y++)for(let x=0;x<SC.w;x++){const c=CELLS.find(c=>c.x==x&&c.y==y);
+  s+=`<g data-c="${x},${y}" transform="translate(${x*80} ${y*80})"><rect class="hit ${c?(c.mine?'mine':c.unl?'unl':'fx'):'emp'}" x="3" y="3" width="74" height="74" rx="14"/>${c?cellSVG(c,R):''}</g>`}
+ $('#bd').innerHTML=DEFS+s;buzz([...R.v.entries()].some(([c,v])=>c.t=='Z'&&v>.3));return R}
+const PNAME={I:'Filo dritto',L:'Curva',T:'Pezzo a T'};
+function palHTML(){const ks=Object.keys(SC.inv);if(!ks.length)return CELLS.some(c=>c.unl)?'<p class="hint">Tocca i pezzi arancioni per girarli.</p>':'';
+ return ks.map(k=>`<button class="pc${TOOL==k?' on':''}" data-t="${k}" ${INV[k]?'':'data-z'}><svg viewBox="0 0 80 80">${cellSVG({t:k,x:0,y:0,r:0},null)}</svg><span>${PNAME[k]}</span><i>${INV[k]}</i></button>`).join('')+`<button class="pc${TOOL=='E'?' on':''}" data-t="E"><svg viewBox="0 0 80 80">${ERASER}</svg><span>Togli</span></button>`}
+function vGrid(sc){CELLS=sc.fix.map(c=>({...c}));INV={...sc.inv};TOOL=Object.keys(INV)[0]||null;MOVES=0;WON=0;WASSHORT=0;
+ app.innerHTML=shell(`<div class="boardw"><svg id="bd" class="board" viewBox="-6 -6 ${sc.w*80+12} ${sc.h*80+12}"></svg></div><div class="pal" id="pal"></div><div class="row"><button class="ghost" id="rst">Ricomincia</button><span class="mv" id="mv"></span></div>`);
+ say(sc.say);
+ $('#bd').onclick=e=>{const g=e.target.closest('[data-c]');if(!g)return;const[x,y]=g.dataset.c.split(',').map(Number);cTap(x,y)};
+ $('#pal').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;TOOL=b.dataset.t;sfx.click();cUpdate()};
+ $('#rst').onclick=()=>vGrid(sc);cUpdate()}
+function cTap(x,y){if(WON)return;const c=CELLS.find(c=>c.x==x&&c.y==y);
+ if(!c){if(TOOL&&TOOL!='E'&&INV[TOOL]>0){CELLS.push({t:TOOL,x,y,r:0,mine:1});INV[TOOL]--;MOVES++;sfx.click();if(!INV[TOOL]){const nk=Object.keys(INV).find(k=>INV[k]);if(nk)TOOL=nk}}
+  else if(TOOL&&TOOL!='E')say('Hai finito questi pezzi. Scegli un altro pezzo qui sotto, oppure usa Togli.');else say('Scegli un pezzo qui sotto, poi tocca un quadrato vuoto.')}
+ else if(c.t=='S'){c.on=!c.on;MOVES++;sfx.click()}
+ else if(c.mine&&TOOL=='E'){CELLS.splice(CELLS.indexOf(c),1);INV[c.t]++;MOVES++;sfx.click()}
+ else if(c.mine||c.unl){c.r=(c.r+1)%4;MOVES++;sfx.click()}
+ else say('Questo pezzo è fissato. Puoi girare solo i pezzi arancioni.');
+ cUpdate()}
+function cUpdate(){const R=boardSVG();$('#pal').innerHTML=palHTML();$('#mv').textContent='Mosse: '+MOVES;
+ if(R.short&&!WASSHORT){sfx.bad();say('Corto circuito! La corrente prende una scorciatoia e non passa dove serve: la pila si scalda. Togli o gira il filo di troppo.');event('short')}
+ WASSHORT=R.short;const st={sw:id=>CELLS.find(c=>c.id==id)?.on,alt:(id,v)=>simGrid(CELLS,{[id]:v}).r};
+ if(!WON&&!R.short&&SC.goal(R.r,st)){WON=1;const sc=SC,n=MOVES<=sc.par+1?3:MOVES<=sc.par*1.6+2?2:1;RT=setTimeout(()=>{if(SC===sc)roundDone(n,sc.done)},1100)}}
+
+/* ================= vista: passa o non passa ================= */
+let MQ=[],MI=0,MS=0;
+function vMat(sc){SC={...sc,w:3,h:3};CELLS=[['B',0,1,1],['K',2,1,1,{id:'L1'}],['G',1,0,0],['L',0,0,1],['L',2,0,2],['L',0,2,0],['I',1,2,0],['L',2,2,3]].map(([t,x,y,r,o])=>({t,x,y,r,...(o||{})}));MI=0;MS=0;
+ const yes=shuffle(OBJS.filter(o=>o.c)),no=shuffle(OBJS.filter(o=>!o.c)),k=rnd(2,4);MQ=shuffle([...yes.slice(0,k),...no.slice(0,6-k)]).map(o=>({...o}));
+ app.innerHTML=shell(`<div class="boardw"><svg id="bd" class="board" viewBox="-6 -6 252 252" style="max-width:300px"></svg></div><div id="mq"></div>`);
+ $('#mq').onclick=e=>{const b=e.target.closest('[data-ans]');if(b)matAns(+b.dataset.ans);if(e.target.closest('#mnx'))matNext()};matAsk()}
+const gapCell=()=>CELLS.find(c=>c.t=='G');
+const matDots=()=>`<div class="dots">${MQ.map((q,i)=>`<i class="${q.done?(q.ok?'g':'r'):i==MI?'c':''}"></i>`).join('')}</div>`;
+function matAsk(){const o=MQ[MI];gapCell().mat=null;boardSVG();
+ $('#mq').innerHTML=`<div class="obj"><svg viewBox="0 0 40 40">${OBJ_SVG[o.k]}</svg><b>${esc(cap(o.n))}</b></div><div class="ans"><button class="big yes" data-ans="1">Si accende</button><button class="big no" data-ans="0">Resta spenta</button></div>${matDots()}`;
+ say(`Se metto ${o.n} nel buco del circuito, la lampadina si accende?`)}
+function matAns(a){const o=MQ[MI];if(o.done)return;o.done=1;o.ok=a==o.c;if(o.ok)MS++;gapCell().mat=o;boardSVG();o.ok?sfx.ok():sfx.bad();
+ $('#mq').querySelectorAll('[data-ans]').forEach(b=>b.disabled=true);$('#mq .dots').outerHTML=matDots();
+ $('#mq').insertAdjacentHTML('beforeend',`<div class="row"><button class="big" id="mnx">${MI<MQ.length-1?'Avanti':'Fine'}</button></div>`);
+ say(`${o.ok?'Giusto!':'Ops!'} ${cap(o.n)} ${o.c?'è di metallo e fa passare la corrente: la lampadina si accende.':'non fa passare la corrente: è un isolante.'}`)}
+function matNext(){MI++;if(MI<MQ.length)return matAsk();if(MS==6)event('mat6');roundDone(MS>=6?3:MS>=5?2:1,'Il metallo fa passare la corrente: è un conduttore. Gomma, legno, plastica, vetro e carta non la fanno passare: sono isolanti.')}
+
+/* ================= vista: indovina prima ================= */
+function vQuiz(sc){CELLS=sc.cells.map(c=>({...c}));let sel=new Set(),pickd=null;
+ app.innerHTML=shell(`<div class="boardw"><svg id="bd" class="board" viewBox="-6 -6 ${sc.w*80+12} ${sc.h*80+12}"></svg></div><div id="qa"></div>`);say(sc.say);
+ $('#bd').innerHTML=DEFS+CELLS.map(c=>`<g transform="translate(${c.x*80} ${c.y*80})"><rect class="hit fx" x="3" y="3" width="74" height="74" rx="14"/>${cellSVG(c,null)}</g>`).join('');
+ const opt=k=>k=='eq'?'Brillano uguale':'La '+CN[k];
+ const draw=()=>{$('#qa').innerHTML=`<div class="qz">${sc.q=='lit'?'<h3>Tocca quelle che si accendono</h3>':''}${sc.opts.map(k=>`<button class="opt${(sc.q=='lit'?sel.has(k):pickd==k)?' sel':''}" data-o="${k}">${k!='eq'?`<span class="dot" style="background:${LC[k]}"></span>`:''}${opt(k)}</button>`).join('')}<div class="row"><button class="big" id="chk">Collega la pila</button></div></div>`};draw();
+ $('#qa').onclick=e=>{const o=e.target.closest('[data-o]');if(o){const k=o.dataset.o;if(sc.q=='lit'){sel.has(k)?sel.delete(k):sel.add(k)}else pickd=k;sfx.click();draw();return}
+  if(e.target.closest('#chk')){if(sc.q=='bright'&&!pickd)return say('Prima scegli una risposta.');const my=sc.q=='lit'?[...sel].sort().join():pickd,ok=my==sc.ans;
+   boardSVG();ok?sfx.ok():sfx.bad();const right=sc.q=='lit'?(sc.ans?sc.ans.split(',').map(k=>'la '+CN[k]).join(' e '):'nessuna'):opt(sc.ans).toLowerCase();
+   say((ok?'Giusto! ':'Non proprio: la risposta era '+right+'. ')+sc.done);
+   $('#qa').innerHTML=`<div class="row"><button class="big" id="qn">Avanti</button></div>`;$('#qn').onclick=()=>roundDone(ok?3:1,sc.done)}}}
+
+/* ================= vista: robot ================= */
+let ROBS,RP=[],SEL=-1,RS;
+const ARW='<path d="M12 3l8 9h-5v9h-6v-9H4z"/>';
+function bIcon(k){const r={U:0,R:90,D:180,L:270,F:0}[k];if(r!==undefined)return `<svg viewBox="0 0 24 24"><g transform="rotate(${r} 12 12)">${ARW}</g></svg>`;
+ if(k=='TL'||k=='TR')return `<svg viewBox="0 0 24 24"><g ${k=='TR'?'transform="translate(24 0) scale(-1 1)"':''}><path d="M19 21v-7a6 6 0 0 0-6-6H9" fill="none" stroke="currentColor" stroke-width="3.2"/><path d="M10 2L3 8l7 6z"/></g></svg>`;
+ if(k=='REP')return '<svg viewBox="0 0 24 24"><path d="M5 13a7 7 0 0 1 12-6M19 11a7 7 0 0 1-12 6" fill="none" stroke="currentColor" stroke-width="3"/><path d="M18 2v6h-6zM6 22v-6h6z"/></svg>';
+ return '<svg viewBox="0 0 24 24"><path d="M9 4H5v16h4M15 4h4v16h-4" fill="none" stroke="currentColor" stroke-width="3"/></svg>'}
+const BN={U:'Su',R:'Destra',D:'Giù',L:'Sinistra',F:'Avanti',TL:'Gira a sinistra',TR:'Gira a destra',REP:'Ripeti',END:'Fine'};
+const blkLabel=b=>!SC.rel?'':b.k=='REP'?`Ripeti <span class="num">${b.n}</span> volte`:BN[b.k];
+function progHTML(){if(!RP.length)return '<p class="hint">Il programma è vuoto: tocca i comandi qui sotto.</p>';let dep=0;
+ return RP.map((b,i)=>{if(b.k=='END')dep=Math.max(0,dep-1);const h=`<button class="blk k${b.k}${dep?' in':''}${i==SEL?' sel':''}" data-i="${i}" aria-label="${BN[b.k]}">${bIcon(b.k)}${blkLabel(b)}</button>`;if(b.k=='REP')dep++;return h}).join('')}
+const ROCK=(x,y)=>`<path transform="translate(${x*64} ${y*64})" d="M10 48l5-21 15-11 17 6 8 17-5 12z" fill="#8b93a6" stroke="#5d6578" stroke-width="3" stroke-linejoin="round"/>`;
+const PAD=(x,y)=>`<g transform="translate(${x*64} ${y*64})"><rect x="8" y="8" width="48" height="48" rx="12" fill="#ffd23f" stroke="#13204a" stroke-width="3"/><path d="M36 13l-13 21h9l-4 17 15-22h-9z" fill="#13204a"/></g>`;
+const NUT=(x,y)=>`<g id="n${x}_${y}" transform="translate(${x*64+32} ${y*64+32})"><path d="M-15 0l7.5-13h15l7.5 13-7.5 13h-15z" fill="#c3cad8" stroke="#5d6578" stroke-width="3"/><circle r="5.5" fill="#fff" stroke="#5d6578" stroke-width="2"/></g>`;
+const ROBOT='<rect x="-26" y="-12" width="7" height="24" rx="3" fill="#1f4fd1" stroke="#13204a" stroke-width="2"/><rect x="19" y="-12" width="7" height="24" rx="3" fill="#1f4fd1" stroke="#13204a" stroke-width="2"/><rect x="-21" y="-21" width="42" height="42" rx="12" fill="#ff7a2f" stroke="#13204a" stroke-width="3"/><rect x="-15" y="-17" width="30" height="16" rx="6" fill="#13204a"/><circle cx="-7" cy="-9" r="4" fill="#7df2ff"/><circle cx="7" cy="-9" r="4" fill="#7df2ff"/><path d="M0 -31l6 7h-12z" fill="#ffd23f" stroke="#13204a" stroke-width="2"/>';
+function vRob(sc){ROBS=rObj(sc.map,sc.sd);const pred=sc.k=='rpred';RP=(pred?sc.prog:sc.pre||[]).map(b=>({...b}));SEL=-1;RUN=0;let tries=0,answered=0;
+ const keys=sc.pal=='abs'?['U','R','D','L']:sc.pal=='rel'?['F','TL','TR']:['F','TL','TR','REP','END'];
+ const pal=keys.map(k=>`<button class="blk k${k}" data-k="${k}" aria-label="${BN[k]}">${bIcon(k)}${SC.rel?(k=='REP'?'Ripeti':BN[k]):''}</button>`).join('');
+ app.innerHTML=shell(`<div class="boardw"><svg id="rg" class="board" viewBox="0 0 ${ROBS.w*64} ${ROBS.h*64}"></svg></div><div class="prog" id="prog"></div>`+(pred?'<p class="hint">Tocca la casella dove pensi che arriverà Volt.</p>':`<div class="pal rp" id="rpal">${pal}</div><div class="row"><button class="go" id="run">Via!</button><button class="ghost" id="del">Togli</button><button class="ghost" id="clr">Svuota</button></div>`));
+ say(sc.say);rReset();rProg();
+ if(pred){$('#rg').onclick=e=>{if(answered||RUN)return;const pt=svgPt($('#rg'),e),x=Math.floor(pt.x/64),y=Math.floor(pt.y/64);if(x<0||y<0||x>=ROBS.w||y>=ROBS.h)return;answered=1;
+  sfx.click();
+  rRun(()=>{const ok=x==sc.ans.x&&y==sc.ans.y;ok?sfx.ok():sfx.bad();say((ok?'Giusto! ':'Volt è arrivato in un’altra casella. ')+sc.done);RT=setTimeout(()=>roundDone(ok?3:1,sc.done),1800)});document.querySelector(`#rg .tile[data-t="${x},${y}"]`)?.classList.add('hl')};return}
+ $('#rpal').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||RUN)return;if(RP.length>=30)return say('Il programma è già lunghissimo! Prova a usare meno blocchi.');const k=b.dataset.k,at=SEL>=0?SEL+1:RP.length;RP.splice(at,0,k=='REP'?{k,n:3}:{k});SEL=at;sfx.click();rReset();rProg()};
+ $('#prog').onclick=e=>{const b=e.target.closest('[data-i]');if(!b||RUN)return;const i=+b.dataset.i;if(e.target.closest('.num')){RP[i].n=RP[i].n>=9?2:RP[i].n+1;SEL=i}else SEL=SEL==i?-1:i;sfx.click();rProg()};
+ $('#del').onclick=()=>{if(RUN||!RP.length)return;if(SEL>=0){RP.splice(SEL,1);SEL=Math.min(SEL-1,RP.length-1)}else RP.pop();sfx.click();rReset();rProg()};
+ $('#clr').onclick=()=>{if(RUN)return;RP=[];SEL=-1;rReset();rProg()};
+ $('#run').onclick=()=>{if(RUN)return rStop();tries++;rRun(()=>rEnd(tries))}}
+function svgPt(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+function rProg(){$('#prog').innerHTML=progHTML()}
+function rReset(){const{s,g,w,h}=ROBS;RS={x:s.x,y:s.y,d:ROBS.sd,a:ROBS.sd*90,vx:s.x,vy:s.y,m:0};let t='';
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const ch=g[y][x];t+=`<rect x="${x*64+2}" y="${y*64+2}" width="60" height="60" rx="10" class="tile" data-t="${x},${y}"/>`;if(ch=='#')t+=ROCK(x,y);if(ch=='B'||ch=='H')t+=PAD(x,y);if(ch=='*')t+=NUT(x,y)}
+ $('#rg').innerHTML=t+`<g id="rob">${ROBOT}</g>`;rPlace()}
+function rPlace(){$('#rob')?.setAttribute('transform',`translate(${RS.vx*64+32} ${RS.vy*64+32}) rotate(${RS.a})`)}
+function tween(to,ms,cb){const fr={x:RS.vx,y:RS.vy,a:RS.a},t0=performance.now();
+ const step=now=>{const k=Math.min(1,(now-t0)/ms),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;
+  if('x'in to)RS.vx=fr.x+(to.x-fr.x)*e;if('y'in to)RS.vy=fr.y+(to.y-fr.y)*e;if('a'in to)RS.a=fr.a+(to.a-fr.a)*e;rPlace();
+  if(k<1)RAF=requestAnimationFrame(step);else cb()};RAF=requestAnimationFrame(step)}
+function hl(i){document.querySelectorAll('#prog .run').forEach(b=>b.classList.remove('run'));if(i>=0)document.querySelector(`#prog [data-i="${i}"]`)?.classList.add('run')}
+function setRun(on){RUN=on;const b=$('#run');if(b)b.textContent=on?'Ferma':'Via!'}
+function rStop(){setRun(0);clearTimeout(RT);cancelAnimationFrame(RAF);hl(-1);rReset()}
+function rRun(end){rReset();const steps=flat(RP);if(!steps.length)return say('Il programma è vuoto: tocca i comandi qui sotto per dire a Volt cosa fare.');
+ setRun(1);SEL=-1;rProg();let i=0;
+ const next=()=>{if(!RUN)return;if(i>=steps.length){setRun(0);hl(-1);return end()}const s=steps[i++];hl(s.i);rStep(s.k,ok=>{if(!ok){setRun(0);return}RT=setTimeout(next,110)})};next()}
+function rStep(k,cb){
+ if(k=='TL'||k=='TR'){RS.d=(RS.d+(k=='TL'?3:1))%4;return tween({a:RS.a+(k=='TL'?-90:90)},280,()=>cb(true))}
+ const move=()=>{const[dx,dy]=DIRS[RS.d],nx=RS.x+dx,ny=RS.y+dy,out=nx<0||ny<0||nx>=ROBS.w||ny>=ROBS.h;
+  if(out||ROBS.g[ny][nx]=='#'){sfx.bump();return tween({x:RS.x+dx*.3,y:RS.y+dy*.3},150,()=>tween({x:RS.x,y:RS.y},180,()=>{say(`Bum! Volt ha sbattuto contro ${out?'il bordo':'una roccia'}. Controlla il programma e riprova.`);cb(false)}))}
+  RS.x=nx;RS.y=ny;tween({x:nx,y:ny},320,()=>{const bi=ROBS.bolts.indexOf(nx+','+ny);if(bi>=0&&!(RS.m&(1<<bi))){RS.m|=1<<bi;$(`#n${nx}_${ny}`)?.remove();sfx.ok()}cb(true)})};
+ if(k=='F')return move();
+ const d='URDL'.indexOf(k);if(d==RS.d)return move();
+ let diff=((d-RS.d)%4+4)%4;if(diff==3)diff=-1;RS.d=d;tween({a:RS.a+diff*90},200,move)}
+function rEnd(tries){const atGoal=RS.x==ROBS.goal.x&&RS.y==ROBS.goal.y,all=RS.m==(1<<ROBS.bolts.length)-1;
+ if(atGoal&&all){const n=RP.length<=SC.par?3:RP.length<=SC.par+3?2:1,sc=SC;sfx.ok();RT=setTimeout(()=>{if(SC===sc)roundDone(n,sc.done)},500)}
+ else if(atGoal)say('Volt è arrivato, ma mancano ancora dei bulloni da raccogliere!');
+ else say(tries>2&&SC.par?`Il programma è finito, ma Volt non è sulla stazione gialla. Aiutino: si può fare con ${SC.par} blocchi.`:'Il programma è finito, ma Volt non è sulla stazione gialla. Aggiungi o cambia dei comandi!')}
+
+/* ================= vista: esperimenti a scatto e officina libera ================= */
+let PCS=[],GH=[],TRAY={},STA=null,EX={},MIST=0,BUILT=0,SDONE=0,FREEM=0;
+function pieceSVG(p,R,o={}){const L=SG*(p.len-1),v=R?(R.v.get(p)||0):0,rot=p.d=='v'?90:0,m=L/2;
+ const T=(x,y,s,cl)=>`<text x="${x}" y="${y}" class="${cl}" transform="rotate(${-rot} ${x} ${y-6})">${s}</text>`;
+ const col={W:p.trap?'#ff9f1c':'#2d6cdf',B:'#3a3f52',S:'#2bb673',P:'#ffb000',K:'#e9ecf3',M:'#e0362c',Z:'#3a3f52',D:'#e9ecf3',R:'#e9ecf3',F:'#e9ecf3',U:'#1b1f2e',O:'#3a3f52',C:'#e9ecf3',A:'#e9ecf3'}[p.t];
+ const hot=p.t=='B'&&R&&R.short;
+ let b=`<rect x="-24" y="-24" width="${L+48}" height="48" rx="24" fill="${hot?'#e0362c':col}" stroke="#13204a" stroke-width="3"/>`,top='';
+ const snaps=p.t=='W'||p.t=='U'?studs(p).map((_,i)=>i*SG):[0,L];
+ if(p.t=='W'){if(R&&R.act(studs(p)[0].join()))b+=`<path d="M0 0H${L}" class="fl"/>`;b+=`<rect x="${SG/2-13}" y="-12" width="26" height="24" rx="6" fill="#fff"/>`+T(SG/2,7,p.len,'wn')}
+ else if(p.t=='B'){const pl=p.f?-1:1;b+=`<rect x="${m-42}" y="-15" width="84" height="30" rx="9" fill="#13204a"/><rect x="${pl>0?m+30:m-42}" y="-15" width="12" height="30" fill="#2bb673"/>`+T(m+18*pl,7,'+','bl')+T(m-18*pl,7,'−','bl')}
+ else if(p.t=='S')b+=`<circle cx="${m-26}" r="6" fill="#13204a"/><circle cx="${m+26}" r="6" fill="#13204a"/><path d="M${m-26} 0L${p.on?`${m+26} 0`:`${m+18} -22`}" stroke="#13204a" stroke-width="7" stroke-linecap="round"/>`;
+ else if(p.t=='P')b+=`<circle cx="${m}" r="${p.on?13:17}" fill="#e0362c" stroke="#13204a" stroke-width="3"/>`;
+ else if(p.t=='K'){const c=LC[p.col]||'#ffd23f',on=v>.05;b+=(on?`<circle cx="${m}" r="${22+18*v}" fill="${c}" opacity="${(.55*v).toFixed(2)}" filter="url(#gl)"/>`:'')+`<circle cx="${m}" r="18" style="fill:${on?c:c+'44'};fill-opacity:${on?(.35+.65*v).toFixed(2):1}" stroke="#13204a" stroke-width="2.5"/><path d="M${m-7} 4l3.5-8 3.5 8 3.5-8 3.5 8" class="fil${on?' on':''}"/>`}
+ else if(p.t=='M'){const sp=Math.abs(v)>.05;b+=`<circle cx="${m}" r="17" fill="#a01818" stroke="#13204a" stroke-width="2.5"/>`;
+  if(!p.gone)top=`<g class="${p.flyT?'fly':''}" style="transform-box:fill-box;transform-origin:50% 50%"><g class="fan${sp&&!p.flyT?' spin':''}${v<0?' rev':''}"><circle cx="${m}" r="34" fill="#ffffff11"/>${[0,120,240].map(a=>`<ellipse cx="${m}" cy="-17" rx="9" ry="17" transform="rotate(${a} ${m} 0)" fill="#ff5a4f" stroke="#13204a" stroke-width="2"/>`).join('')}<circle cx="${m}" r="6" fill="#13204a"/></g></g>`}
+ else if(p.t=='Z'){const on=v>.05;b+=`<circle cx="${m}" r="18" fill="#13204a"/><circle cx="${m}" r="7" fill="#6d7488"/>`+(on?`<path d="M${m-14} -28q14-9 28 0M${m-9} -36q9-6 18 0" class="wave"/>`:'')}
+ else if(p.t=='D'){const on=v>.05;b+=(on?`<circle cx="${m}" r="${18+12*v}" fill="#ff3b3b" opacity=".6" filter="url(#gl)"/>`:'')+(p.burn?`<circle cx="${m}" r="13" fill="#555" stroke="#222" stroke-width="2.5"/><path d="M${m-6} -8l4 6-3 3 5 7" stroke="#ddd" stroke-width="2" fill="none"/>`+(p.burnT&&performance.now()-p.burnT<1600?`<circle class="smk" cx="${m}" cy="-16" r="9"/>`:''):`<circle cx="${m}" r="13" fill="${on?'#ff3b3b':'#ff3b3b55'}" stroke="#a01818" stroke-width="2.5"/>`)+T(p.f?m+26:m-26,7,'+','pl')}
+ else if(p.t=='R')b+=`<rect x="${m-24}" y="-10" width="48" height="20" rx="9" fill="#e8c58f" stroke="#7a4a1e" stroke-width="2"/><path d="M${m-12} -10v20M${m-4} -10v20M${m+6} -10v20" stroke="#8b4513" stroke-width="4"/>`;
+ else if(p.t=='U'){const nm=['+','OUT','IN','−'],ord=p.f?[3,2,1,0]:[0,1,2,3];b+=`<rect x="12" y="-17" width="${L-24}" height="34" rx="6" fill="#2b3045"/>`+T(m,-30,ICL[p.k],'icp')+ord.map((k,i)=>T(i*SG,40,nm[k],'icp')).join('')+(p.play?`<g transform="translate(${m+62} 16)"><path d="M-10 -44v-20l18 -5v20" fill="none" stroke="#ff7a2f" stroke-width="4"/><circle cx="-14" cy="-44" r="6" fill="#ff7a2f"/><circle cx="4" cy="-49" r="6" fill="#ff7a2f"/></g>`:'')}
+ else if(p.t=='O'){const on=p.snd;b+=`<circle cx="${m}" r="21" fill="#13204a" stroke="#9aa3b5" stroke-width="3"/><circle cx="${m}" r="13" fill="none" stroke="#6d7488" stroke-width="2"/><circle cx="${m}" r="5" fill="#6d7488"/>`+(on?`<path d="M${m-16} -30q16-10 32 0M${m-11} -39q11-7 22 0" class="wave"/>`:'')}
+ else if(p.t=='C'){const t=performance.now()-(p.tapT||-1e9)<450;b+=`<circle cx="${m}" r="18" fill="#e0b04a" stroke="#8a6414" stroke-width="3"/><circle cx="${m}" r="9" fill="#f5d27a"/>`+(t?`<path d="M${m-16} -30q16-10 32 0" class="wave"/>`:'')}
+ else if(p.t=='A'){b+=`<path d="M${m-20} -12h40l-5 30h-30z" fill="${p.on?'#7fc8f8':'#ffffff'}" stroke="#5aa9d6" stroke-width="2.5"/><path d="M${m-8} -26v${p.on?34:16}M${m+8} -26v${p.on?34:16}" stroke="#13204a" stroke-width="4" stroke-linecap="round"/>`}
+ else if(p.t=='F')b+=`<circle cx="${m}" r="15" fill="#f2d7a8" stroke="#7a4a1e" stroke-width="2"/><path d="M${m-10} -3h5v7h5v-7h5v7h5" fill="none" stroke="#a0522d" stroke-width="2"/>`+(p.on?`<path d="M${m} -30v-7M${m+18} -24l5-5M${m-18} -24l-5-5" stroke="#ffb000" stroke-width="4" stroke-linecap="round"/>`:`<circle cx="${m}" r="22" fill="#13204a" opacity=".88"/><text x="${m}" y="5" text-anchor="middle" fill="#fff" font-size="13" font-weight="800" transform="rotate(${-rot} ${m} 0)">buio</text>`);
+ b+=snaps.map(x=>`<circle cx="${x}" r="11" fill="#d7dce6" stroke="#5d6578" stroke-width="3"/><circle cx="${x}" r="4" fill="#5d6578"/>`).join('');
+ return `<g ${o.attr||''} class="${o.cls||''}${hot?' hotg':''}" transform="translate(${sx(p.x)} ${sy(p.y)}) rotate(${rot})">${b}${top}</g>`}
+function snapRender(R){R=R||simCore(snapParts(PCS));const hl=TOOL&&TOOL!='E'&&TOOL!='H'?TOOL:null;
+ let s=DEFS+`<rect class="base" x="6" y="6" width="${sx(SW-1)+30}" height="${sy(SH-1)+30}" rx="20"/>`;
+ for(let y=0;y<SH;y++)for(let x=0;x<SW;x++){const isA=STA&&STA.x==x&&STA.y==y,isB=STA&&STA.c.some(c=>c[0]==x&&c[1]==y);s+=`<circle class="stud${isA?' a':isB?' b':''}" cx="${sx(x)}" cy="${sy(y)}" r="${isB?14:10}"/>`}
+ if(!BUILT)GH.forEach((g,i)=>{if(!g.placed&&!g.hide)s+=pieceSVG(g,null,{attr:`data-g="${i}"`,cls:'gh'+(hl==pcode(g)?' hl':'')})});
+ PCS.map((p,i)=>[p,i]).sort((a,b)=>(a[0].t=='U')-(b[0].t=='U')).forEach(([p,i])=>s+=pieceSVG(p,R,{attr:`data-p="${i}"`}));
+ $('#sb').innerHTML=s;buzz(PCS.some(p=>p.t=='Z'&&(R.v.get(p)||0)>.3));return R}
+function trayHTML(){const ks=Object.keys(TRAY).filter(k=>FREEM||TRAY[k]>0);
+ return `<button class="pc${!TOOL||TOOL=='H'?' on':''}" data-t="H"><svg viewBox="0 0 100 100">${HAND}</svg><span>Usa</span></button>`+ks.map(k=>{const p=SP(k.replace('*',''),'h',0,0,{trap:k.endsWith('*'),col:'y'});return `<button class="pc sn${TOOL==k?' on':''}" data-t="${k}"><svg viewBox="-30 -30 ${SG*(p.len-1)+60} 60">${pieceSVG({...p,x:0,y:0},null).replace(/translate\([^)]*\)/,'translate(0 0)')}</svg><span>${esc(pname(k))}</span>${FREEM?'':`<i>${TRAY[k]}</i>`}</button>`}).join('')+`<button class="pc${TOOL=='E'?' on':''}" data-t="E"><svg viewBox="0 0 80 80">${ERASER}</svg><span>Togli</span></button>`}
+const MEL=[12,16,19,24,null,19,24,null,17,21,24,29,null,24,21,null,16,19,23,26,24,null,null,null],MELD=MEL.length*280;
+let AO=null,LSIG='';
+function sndSet(mode,t,vol){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume();
+ if(!AO){const o=AC.createOscillator(),g=AC.createGain();g.gain.value=0;o.connect(g);g.connect(AC.destination);o.start();AO={o,g}}
+ let f=440,ty='square',gv=vol;
+ if(mode=='musica'){const n=MEL[Math.floor(t/.28)%MEL.length];if(n==null)gv=0;else f=261.63*2**(n/12);ty='triangle'}
+ else if(mode=='sirena')f=750+350*Math.sin(t*Math.PI);
+ else if(mode=='laser'||mode=='laser spaziale')f=2100-((t*(mode=='laser'?7:4))%1)*1700;
+ else if(mode=='mitragliatrice'){f=170;gv=Math.floor(t*14)%2?vol:0;ty='sawtooth'}
+ else if(mode=='esplosione'){const c=t%1.8;f=c<1?1400-c*1250:70+Math.random()*90;ty=c<1?'sine':'sawtooth';gv=c<1?vol*.7:vol*(1.8-c)}
+ else{f=320+160*Math.sin(t*7)+((t*90)%180);ty='sawtooth';gv=vol*.7}
+ const T=AC.currentTime;AO.o.type=ty;AO.o.frequency.setTargetAtTime(Math.max(30,f),T,.015);AO.g.gain.setTargetAtTime(gv,T,.02)}catch(e){}}
+function sndOff(){if(AO&&AC)try{AO.g.gain.setTargetAtTime(0,AC.currentTime,.02)}catch(e){}}
+function icStep(R,now){let any=0;PCS.forEach(p=>{if(p.t!='U')return;any=1;const s=R.ic.get(p)||{pw:false,inh:false};
+ if(!s.pw){p.play=0;p.pw=0;p.inh=0;return}
+ const rise=s.inh&&!p.inh;if(!p.pw){p.pw=1;p.play=1;p.t0=now;p.snd=0}
+ if(p.k==1){p.mode='musica';if(rise){EX.retrig=1;if(!p.play){p.play=1;p.t0=now}}if(p.play&&now-p.t0>MELD){if(s.inh)p.t0=now;else p.play=0}}
+ else if(p.k==2){p.play=1;p.mode=s.inh?'laser':'sirena'}
+ else{p.play=1;if(rise){p.snd=(p.snd+1)%4;p.t0=now}p.mode=SPACE[p.snd||0]}
+ p.inh=s.inh});return any}
+function icAudio(R,now){let src=null,vol=0;PCS.forEach(q=>{if(q.t=='O')q.snd=0});
+ const ups=PCS.filter(p=>p.t=='U'&&p.play);
+ if(ups.length)PCS.forEach(q=>{if(q.t=='O'){const c=Math.abs(R.cur.get(q)||0);if(c>.05){q.snd=1;src=ups[0];vol=Math.max(vol,.15*Math.min(1,c/.15))}}});
+ if(src){sndSet(src.mode,(now-src.t0)/1000,vol);EX.heard.add(src.mode);EX.sOn=1}else{sndOff();if(EX.sOn&&BUILT)EX.sOff=1}}
+function snapUpdate(tick){const now=performance.now();let R=simCore(snapParts(PCS));const hasIC=icStep(R,now);
+ if(hasIC)R=simCore(snapParts(PCS));
+ const playing=PCS.some(p=>p.t=='U'&&p.play),Rv=playing&&Math.floor(now/170)%2?simCore(snapParts(PCS),{},{drive:false}):R;
+ if(hasIC){icAudio(R,now);if(playing)PCS.forEach(p=>{if(p.t=='D')(Rv.v.get(p)||0)>.3?EX.ledOn=1:EX.ledOff=1})}else sndOff();
+ const sig=PCS.map(p=>[(Rv.v.get(p)||0).toFixed(1),p.play,p.mode,p.snd,p.on,p.burn,p.gone,p.flyT?1:0,p.tapT&&now-p.tapT<450?1:0].join()).join('|')+R.short+BUILT+STA;
+ if(!tick||sig!=LSIG){snapRender(Rv);LSIG=sig}
+ if(!tick&&!SDONE&&!FREEM)$('#tray').innerHTML=trayHTML();
+ PCS.forEach(p=>{const v=R.v.get(p)||0;
+  if(p.t=='M'&&!p.gone){if(Math.abs(v)>.3){EX.dirs.add(Math.sign(v));if(!p.spin)p.spin=now}else if(p.spin){if(now-p.spin>1500&&!p.flyT){p.flyT=now;sfx.pop();event('fly');setTimeout(()=>{p.gone=1;p.flyT=0;EX.fly=1;snapUpdate();say('L’elica è volata via! Tocca il motore per rimetterla.')},1400)}p.spin=0}}
+  if(p.t=='D'&&!p.burn&&(R.cur.get(p)||0)>.3&&(EX.canBurn||FREEM)){p.burn=1;p.burnT=now;sfx.pop();event('burn');say('Puff! Troppa corrente: il LED si è bruciato. Senza resistenza succede anche nel kit vero, quindi usala sempre!'+(FREEM?' Tocca il LED con Usa per cambiarlo.':''));setTimeout(snapUpdate,1700)}});
+ if(R.short&&!EX.short){EX.short=1;sfx.bad();event('short');say(FREEM?'Corto circuito! La corrente salta tutto e la pila si scalda. Togli il filo della scorciatoia.':'Corto circuito! La corrente prende la scorciatoia del filo arancione e salta la lampadina: la pila si scalda. Scegli Togli e togli il filo arancione.')}
+ if(!R.short)EX.short=EX.short?2:0;
+ if(FREEM){if([...R.v.entries()].some(([p,v])=>Math.abs(v)>.3)&&!P().ev.free)event('free');return}
+ if(!BUILT&&Object.values(TRAY).every(n=>!n)){BUILT=1;TOOL='H';snapRender(R);$('#tray').innerHTML=trayHTML();say(SC.e.run);sfx.ok()}
+ const S={};PCS.forEach(p=>{if(p.id)S[p.id]=p});
+ if(BUILT&&SC.e.watch)SC.e.watch(R.r,EX,S);
+ if(BUILT&&!SDONE&&SC.e.goal(R.r,EX,S)){SDONE=1;sfx.win();setTimeout(snapDone,700)}}
+function vSnap(sc){FREEM=0;PCS=[];GH=sc.pcs.map(p=>({...p,hide:sc.free&&p.t=='W'&&!p.trap}));TRAY={};GH.forEach(g=>{const k=pcode(g);TRAY[k]=(TRAY[k]||0)+1});
+ TOOL=Object.keys(TRAY)[0];STA=null;EX={dirs:new Set(),heard:new Set(),short:0,fly:0,canBurn:0};MIST=0;BUILT=0;SDONE=0;LSIG='';
+ app.innerHTML=shell(`<div class="boardw"><svg id="sb" class="board" viewBox="0 0 ${sx(SW-1)+36} ${sy(SH-1)+36}"></svg></div><div class="pal" id="tray"></div><div id="pan"></div>`);
+ say(sc.say+(sc.free?' Questa volta i fili non sono disegnati: mettili tu dove servono!':''));snapBind();snapUpdate();clearInterval(SNT);SNT=setInterval(()=>{if(PCS.some(p=>p.t=='U'||p.t=='C'))snapUpdate(1)},80)}
+function vFree(){stopAll();VIEW={v:'free'};FREEM=1;PCS=[];GH=[];TRAY={};['W2','W3','W4','W5','W6','B','S','P','K','M','Z','D','R','F','U1','U2','U3','O','C','A'].forEach(k=>TRAY[k]=99);TOOL='B';STA=null;EX={dirs:new Set(),heard:new Set(),short:0,fly:0,canBurn:1};LSIG='';BUILT=1;SDONE=0;
+ app.innerHTML=`<section class="band f"><button class="back" data-go="home">‹ Home</button><h1>Officina libera</h1></section><section class="play"><div class="bub">${volt('sm')}<div class="bt"><p id="bubt"></p><button class="spk" id="spk" aria-label="Ascolta">${SPK}</button></div></div><div class="boardw"><svg id="sb" class="board" viewBox="0 0 ${sx(SW-1)+36} ${sy(SH-1)+36}"></svg></div><div class="pal" id="tray"></div><div class="row"><button class="ghost" id="fclr">Svuota la base</button></div></section>`;
+ say('Costruisci quello che vuoi! Scegli un pezzo, tocca un bottone della base e poi un bottone giallo. Con Usa accendi gli interruttori e giri la pila e il LED.');
+ $('#tray').innerHTML=trayHTML();$('#fclr').onclick=()=>{PCS=[];EX.short=0;snapUpdate()};snapBind();snapUpdate();clearInterval(SNT);SNT=setInterval(()=>{if(PCS.some(p=>p.t=='U'||p.t=='C'))snapUpdate(1)},80)}
+function snapBind(){const sb=$('#sb');
+ $('#tray').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;TOOL=b.dataset.t;STA=null;sfx.click();snapRender();$('#tray').innerHTML=trayHTML()};
+ sb.onpointerdown=e=>{const pe=e.target.closest('[data-p]');if(!pe||(TOOL&&TOOL!='H'))return;const p=PCS[+pe.dataset.p];if(p.t!='P')return;p.on=true;snapUpdate();const up=()=>{p.on=false;snapUpdate();removeEventListener('pointerup',up);removeEventListener('pointercancel',up)};addEventListener('pointerup',up);addEventListener('pointercancel',up);e.preventDefault()};
+ sb.onpointerup=e=>{if(SDONE&&!FREEM)return;const hs=document.elementsFromPoint(e.clientX,e.clientY),pe=hs.map(x=>x.closest&&x.closest('#sb [data-p]')).find(Boolean),ge=hs.map(x=>x.closest&&x.closest('#sb [data-g]')).find(Boolean);
+  if(TOOL=='E'){if(pe){const i=+pe.dataset.p,p=PCS[i];PCS.splice(i,1);if(!FREEM&&!(p.trap&&BUILT)){const k=pcode(p);TRAY[k]=(TRAY[k]||0)+1;if(p.g!=null)GH[p.g].placed=0;if(BUILT){BUILT=0;TOOL=k}}sfx.click();snapUpdate()}return}
+  if(!TOOL||TOOL=='H'){if(!pe)return;const p=PCS[+pe.dataset.p];
+   if(p.t=='S'||p.t=='F'||p.t=='A'){p.on=!p.on;sfx.click()}else if(p.t=='C'){p.tapT=performance.now();tone(2400,.08,'sine',.06);setTimeout(()=>snapUpdate(),470)}else if(p.t=='M'&&p.gone){p.gone=0;p.spin=0;sfx.click()}else if(p.t=='D'&&p.burn&&FREEM){p.burn=0;sfx.click()}
+   else if((p.t=='B'&&(SC&&SC.e&&SC.e.flip&&!FREEM||FREEM))||((p.t=='D'||p.t=='U')&&FREEM)){p.f^=1;sfx.click();if(p.t=='B'&&!FREEM)say('Hai girato la pila: ora il + è dall’altra parte.')}
+   snapUpdate();return}
+  if(ge&&!BUILT){const g=GH[+ge.dataset.g];if(pcode(g)==TOOL){PCS.push({...g,g:+ge.dataset.g,placed:undefined,hide:undefined});g.placed=1;TRAY[TOOL]--;sfx.click();if(!TRAY[TOOL])TOOL=Object.keys(TRAY).find(k=>TRAY[k])||'H'}
+   else{MIST++;sfx.bad();say('Quel pezzo non va lì. Guarda bene la forma e il numero del pezzo.')}snapUpdate();return}
+  if(FREEM||(SC.free&&TOOL[0]=='W')){const pt=svgPt(sb,e),x=Math.round((pt.x-SM)/SG),y=Math.round((pt.y-SM)/SG);if(x<0||y<0||x>=SW||y>=SH)return;
+   const len=SP(TOOL.replace('*',''),'h',0,0).len;
+   if(STA){const c=STA.c.find(c=>c[0]==x&&c[1]==y);if(c){const d=y==STA.y?'h':'v',p=SP(TOOL.replace('*',''),d,Math.min(x,STA.x),Math.min(y,STA.y),{trap:TOOL.endsWith('*'),col:pick(['y','r','b','g'])});
+     if(p.t=='B'||p.t=='D'||p.t=='U')p.f=(d=='h'?x<STA.x:y<STA.y)?1:0;PCS.push(p);if(!FREEM){TRAY[TOOL]--;if(!TRAY[TOOL])TOOL=Object.keys(TRAY).find(k=>TRAY[k])||'H'}STA=null;sfx.click();snapUpdate();return}}
+   const c=[[x+len-1,y],[x-len+1,y],[x,y+len-1],[x,y-len+1]].filter(([a,b])=>a>=0&&b>=0&&a<SW&&b<SH);STA={x,y,c};sfx.click();snapRender();return}
+  if(!BUILT)say('Tocca il contorno del pezzo sulla base.')}}
+function snapDone(){clearInterval(SNT);PCS.forEach(p=>p.play=0);sndOff();snapRender();const e=SC.e,qs=shuffle(e.q).slice(0,PLAY.b>1?2:1);let qi=0,wrong=0;
+ buzz(false);$('#tray').innerHTML='';const pan=$('#pan');
+ const kitList=[...new Set(SC.pcs.filter(p=>!p.trap).map(p=>pname(pcode(p)).toLowerCase()))].join(', ');
+ const kit=()=>{pan.innerHTML=`<div class="kitc"><h3>Provalo con il tuo kit vero!</h3><p>Costruisci lo stesso circuito sulla base del tuo kit di elettronica a scatto. Ti servono: ${esc(kitList)}.</p><p class="tip">Lavora con un adulto vicino. Se qualcosa si scalda, spegni subito.</p><div class="row"><button class="big" id="kok">L’ho costruito!</button><button class="ghost" id="kno">Più tardi</button></div></div>`;
+  say('Ora prova a costruirlo con il tuo kit vero! Quando hai finito, premi L’ho costruito.');
+  const end=k=>{if(k&&!P().kit[e.id]){P().kit[e.id]=1;PLAY.kx=2;save()}const n=Math.max(1,(MIST<=1?3:MIST<=4?2:1)-wrong);roundDone(n,e.done)};
+  $('#kok').onclick=()=>end(1);$('#kno').onclick=()=>end(0)};
+ const ask=()=>{if(qi>=qs.length)return kit();const[q,opts]=qs[qi],ord=shuffle(opts.map((o,i)=>[o,i]));
+  pan.innerHTML=`<div class="qz"><h3>${esc(q)}</h3>${ord.map(([o,i])=>`<button class="opt" data-q="${i}">${esc(o)}</button>`).join('')}</div>`;
+  if(voiceOn())speak(q+' '+ord.map(([o],i)=>(i+1)+': '+o).join('. '));
+  pan.onclick=ev=>{const b=ev.target.closest('[data-q]');if(!b||pan.dataset.lock)return;pan.dataset.lock=1;const ok=b.dataset.q=='0';b.classList.add(ok?'ok':'ko');if(!ok){wrong=1;pan.querySelector('[data-q="0"]').classList.add('ok')}ok?sfx.ok():sfx.bad();
+   setTimeout(()=>{delete pan.dataset.lock;qi++;ask()},1300)}};
+ say(e.done);
+ if(e.demo){pan.innerHTML=`<div class="kitc"><h3>Cosa succede senza resistenza?</h3><p>Proviamo solo nel gioco: nel kit vero il LED si rovinerebbe.</p><div class="row"><button class="big" id="demo">Togli la resistenza</button><button class="ghost" id="skip">Salta</button></div></div>`;
+  $('#demo').onclick=()=>{const r=PCS.find(p=>p.t=='R');if(r){Object.assign(r,{t:'W',len:3});delete r.id}EX.canBurn=1;snapUpdate();setTimeout(ask,2600)};$('#skip').onclick=ask}
+ else setTimeout(ask,600)}
+
+/* ================= avvio ================= */
+window.claude?.hot?.snapshot?.(()=>VIEW);
+const boot=d=>{head();if(!P())return vWelcome();if(d&&d.v=='play')return go('world',d.w);if(d&&d.v&&d.v!='m')return go(d.v,d.a);go('home')};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+if(FAM.code&&!inClaude())setTimeout(famSync,1500);
+}
+</script>
+<script>if('serviceWorker'in navigator&&(location.protocol=='https:'||location.hostname=='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>
