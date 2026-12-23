@@ -26,6 +26,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ye);outline-off
 .st{width:22px;height:22px;fill:var(--line)}.st.on{fill:var(--ye);stroke:#c99a00;stroke-width:1}
 .note,.hint{color:var(--soft);font-size:15px;text-align:center;margin:10px 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.batt{display:flex;align-items:center;gap:10px;justify-content:center;margin:6px 0 10px;font-weight:800}.batt .bb{width:min(220px,50vw);height:16px;border:3px solid #13204a;border-radius:9px;overflow:hidden;background:#fff}.batt .bb i{display:block;height:100%;transition:width .2s,background .2s}
+.mpleg{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin:8px 0;font-size:.9rem}.mpleg span{display:flex;align-items:center;gap:5px}.mpleg svg{width:24px;height:24px}
+.mpl{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.mpc{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:16px;padding:10px}.mpc>svg{width:96px;height:96px;flex:none}.mpc small{display:block;opacity:.75}
+#mtl .pc svg{width:40px;height:40px}#mtl .pc span{font-size:.78rem;font-weight:800}
+.fld{display:flex;flex-direction:column;gap:4px;font-weight:800}.fld input{font:inherit;padding:8px 10px;border:3px solid #13204a;border-radius:12px}
 </style>
 </head>
 <body>
@@ -2500,7 +2505,7 @@ const range=(a,b)=>{const r=[];for(let i=a;i<=b;i++)r.push(i);return r};
 const KEY='officina-volt-v1';
 let DB={cur:null,p:{}};
 try{const s=localStorage.getItem(KEY);if(s)DB=JSON.parse(s)||DB}catch(e){}
-function norm(p){p.name=String(p.name||'Giocatore').slice(0,16);p.lv=[0,1,2,3].includes(p.lv)?p.lv:1;p.m=+p.m||0;p.ep=+p.ep||0;p.st=p.st||{};p.wn=p.wn||{};p.ev=p.ev||{};p.kit=p.kit||{};p.ach=p.ach||[];p.look=p.look||{c:'o',a:''};p.sk=p.sk||{last:'',n:0};p.dn=p.dn||0;p.rk=p.rk||0;p.dl=p.dl||'';p.perm=p.perm||{};p.sl=p.sl||{};return p}
+function norm(p){p.name=String(p.name||'Giocatore').slice(0,16);p.lv=[0,1,2,3].includes(p.lv)?p.lv:1;p.m=+p.m||0;p.ep=+p.ep||0;p.st=p.st||{};p.wn=p.wn||{};p.ev=p.ev||{};p.kit=p.kit||{};p.ach=p.ach||[];p.look=p.look||{c:'o',a:''};p.sk=p.sk||{last:'',n:0};p.dn=p.dn||0;p.rk=p.rk||0;p.dl=p.dl||'';p.perm=p.perm||{};p.sl=p.sl||{};p.mp=Array.isArray(p.mp)?p.mp.filter(mpValid):[];p.mpdel=Array.isArray(p.mpdel)?p.mpdel.filter(x=>typeof x=='string').slice(-200):[];p.mpw=p.mpw||{};return p}
 DB.p=DB.p||{};DB.del=DB.del||[];Object.values(DB.p).forEach(norm);
 let FAMAPPLY=false;
 const save=()=>{const p=P();if(p&&!FAMAPPLY)p.m=Date.now();try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}if(!FAMAPPLY)famSoon()};
@@ -2566,7 +2571,9 @@ const ACH=[
 ['a18','Maestro del kit','wrench','#f5c242',p=>kitN(p)>=5],
 ['a19','Perfetto!','trophy','#f5c242',p=>Object.values(p.st).includes(3)],
 ['a20','Inventore libero','spark','#3dc1ff',p=>p.ev.free],
-['a21','Maestro dello scorrevole','slide','#ff7a2f',p=>p.sl&&p.sl[4]&&p.sl[4].w>0]];
+['a21','Maestro dello scorrevole','slide','#ff7a2f',p=>p.sl&&p.sl[4]&&p.sl[4].w>0],
+['a22','Inventore di percorsi','spark','#ffd23f',p=>p.ev.mpmade],
+['a23','Percorso di famiglia','trophy','#2bb673',p=>p.ev.mpfam]];
 const sticker=(a,on=true,big)=>`<div class="stk${on?'':' off'}"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="${a[3]}" stroke="#13204a" stroke-width="3"/><g transform="translate(12 12)" fill="#fff">${GL[a[2]]}</g></svg>${big===false?'':`<span>${esc(a[1])}</span>`}</div>`;
 function award(){const p=P();if(!p)return{got:[],rk:[],sp:0};const got=[];ACH.forEach(a=>{if(!p.ach.includes(a[0])&&a[4](p)){p.ach.push(a[0]);got.push(a)}});const nr=rankOf(p),rk=[];while(p.rk<nr){p.rk++;rk.push(p.rk)}let sp=0;if(!p.perm.slide&&slGoals(p).every(g=>g.ok)){p.perm.slide=1;sp=1}save();return{got,rk,sp}}
 function toast(a){const t=document.createElement('div');t.className='toast';t.innerHTML=`${sticker(a,true,false)}<span>Nuovo adesivo: ${esc(a[1])}</span>`;document.body.appendChild(t);sfx.ok();setTimeout(()=>t.remove(),2600)}
@@ -2592,7 +2599,7 @@ const uniq=(x,y)=>[...new Set([...(x||[]),...(y||[])])];
 const maxObj=(x,y)=>{const r={...(x||{})};Object.entries(y||{}).forEach(([k,v])=>{if(typeof v=='number')r[k]=Math.max(+r[k]||0,v)});return r};
 const orObj=(x,y)=>{const r={...(x||{})};Object.entries(y||{}).forEach(([k,v])=>{r[k]=r[k]||v});return r};
 const dval=s=>{const[a,b,c]=String(s||'0-0-0').split('-').map(Number);return(a||0)*10000+(b||0)*100+(c||0)};
-function mergeProf(a,b){const r=mergeProf0(a,b);r.perm=orObj(a.perm,b.perm);r.sl=slMerge(a.sl,b.sl);return r}
+function mergeProf(a,b){const r=mergeProf0(a,b);r.perm=orObj(a.perm,b.perm);r.sl=slMerge(a.sl,b.sl);r.mpdel=uniq(a.mpdel,b.mpdel).slice(-200);r.mp=mpMerge(a,b).slice(-40);r.mpw=maxObj(a.mpw||{},b.mpw||{});return r}
 const slMerge=(x,y)=>{const r={};[3,4,5].forEach(n=>{const a=(x||{})[n],b=(y||{})[n];if(!a&&!b)return;const A=a||{},B=b||{};r[n]={w:Math.max(A.w||0,B.w||0),st:Math.max(A.st||0,B.st||0),best:Math.min(A.best||1e9,B.best||1e9)}});return r};
 function mergeProf0(a,b){const nw=(b.m||0)>(a.m||0)?b:a,od=nw===a?b:a;
  /* azzeramento più recente (epoca più alta): vince il suo progresso; nome, livello e opzioni dal più recente */
@@ -2856,17 +2863,29 @@ GEN.c9=(t,i)=>quizSc(t,i==1?'bright':i==2?pick(['lit','bright']):'lit');
 
 /* ================= robot ================= */
 const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
-function rObj(map,sd){const g=map.map(r=>[...r]);let s,goal;const bolts=[];g.forEach((row,y)=>row.forEach((ch,x)=>{if(ch=='R'||ch=='H')s={x,y};if(ch=='B'||ch=='H')goal={x,y};if(ch=='*')bolts.push(x+','+y)}));return{g,s,goal:goal||{x:-1,y:-1},bolts,w:g[0].length,h:g.length,sd:sd??1}}
+function rObj(map,sd,cap){const g=map.map(r=>[...r]);let s,goal,fin=false;const bolts=[];g.forEach((row,y)=>row.forEach((ch,x)=>{if(ch=='R'||ch=='H')s={x,y};if(ch=='B'||ch=='H'||ch=='F')goal={x,y};if(ch=='F')fin=true;if(ch=='*')bolts.push(x+','+y)}));return{g,s,goal:goal||{x:-1,y:-1},bolts,w:g[0].length,h:g.length,sd:sd??1,cap:cap??null,fin}}
+/* un passo di Volt: batteria, basi di ricarica (C), molle che fanno saltare n caselle (2,3,4), salta-ostacoli (O), turbo (T) */
+function rMove(R,st,d){const bad=(x,y)=>x<0||y<0||x>=R.w||y>=R.h||R.g[y][x]=='#',nx=st.x+DIRS[d][0],ny=st.y+DIRS[d][1];
+ if(bad(nx,ny))return{ok:0,why:'bump',ev:[]};if(R.cap!=null&&st.b<=0)return{ok:0,why:'bat',ev:[]};
+ let s={...st,d,x:nx,y:ny,b:R.cap!=null?st.b-1:st.b};const ev=[{t:'move',x:nx,y:ny}];
+ for(let k=0;k<6;k++){const ch=R.g[s.y][s.x],bi=R.bolts.indexOf(s.x+','+s.y);if(bi>=0)s.m|=1<<bi;
+  if(ch=='C'&&R.cap!=null&&s.b<R.cap){s.b=R.cap;ev.push({t:'charge'})}
+  if(ch=='T'&&!s.turbo){s.turbo=1;ev.push({t:'turbo'})}
+  let tx=null,ty=null;
+  if(ch=='2'||ch=='3'||ch=='4'){tx=s.x+DIRS[d][0]*+ch;ty=s.y+DIRS[d][1]*+ch}
+  else if(ch=='O'){let a=s.x+DIRS[d][0],b=s.y+DIRS[d][1];const inb=(x,y)=>x>=0&&y>=0&&x<R.w&&y<R.h;if(inb(a,b)&&R.g[b][a]=='#'){while(inb(a,b)&&R.g[b][a]=='#'){a+=DIRS[d][0];b+=DIRS[d][1]}tx=a;ty=b}}
+  if(tx==null)break;if(bad(tx,ty)){ev.push({t:'nojump'});break}
+  s={...s,x:tx,y:ty};ev.push({t:'jump',x:tx,y:ty})}
+ return{ok:1,st:s,ev}}
 function rApply(R,st,k){if(k=='TL')return{...st,d:(st.d+3)%4};if(k=='TR')return{...st,d:(st.d+1)%4};
- const d=k=='F'?st.d:'URDL'.indexOf(k),x=st.x+DIRS[d][0],y=st.y+DIRS[d][1];
- if(x<0||y<0||x>=R.w||y>=R.h||R.g[y][x]=='#')return null;const bi=R.bolts.indexOf(x+','+y);return{x,y,d,m:bi>=0?st.m|(1<<bi):st.m}}
-function rSolve(R,rel){const acts=rel?['F','TL','TR']:['U','R','D','L'],full=(1<<R.bolts.length)-1,s0={x:R.s.x,y:R.s.y,d:R.sd,m:0},K=s=>[s.x,s.y,rel?s.d:0,s.m].join();
+ const r=rMove(R,st,k=='F'?st.d:'URDL'.indexOf(k));return r.ok?r.st:null}
+function rSolve(R,rel){const acts=rel?['F','TL','TR']:['U','R','D','L'],full=(1<<R.bolts.length)-1,s0={x:R.s.x,y:R.s.y,d:R.sd,m:0,b:R.cap},K=s=>[s.x,s.y,rel?s.d:0,s.m,s.b].join();
  const seen={[K(s0)]:[null,null]},q=[s0];
  while(q.length){const s=q.shift();if(s.x==R.goal.x&&s.y==R.goal.y&&s.m==full&&s!==s0){const out=[];let k=K(s);while(seen[k][0]){out.unshift(seen[k][1]);k=seen[k][0]}return out}
   for(const a of acts){const n=rApply(R,s,a);if(!n)continue;const k=K(n);if(!(k in seen)){seen[k]=[K(s),a];q.push(n)}}}return null}
 function flat(prog){let i=0;const block=()=>{const seq=[];while(i<prog.length){const j=i,b=prog[i++];if(b.k=='END')return seq;if(b.k=='REP'){const inner=block();for(let r=0;r<b.n&&seq.length<300;r++)seq.push(...inner)}else seq.push({k:b.k,i:j})}return seq};
  const out=[];while(i<prog.length&&out.length<300)out.push(...block());return out.slice(0,300)}
-function rExec(R,prog){let st={x:R.s.x,y:R.s.y,d:R.sd,m:0};for(const s of flat(prog)){const n=rApply(R,st,s.k);if(!n)return{st,bump:1};st=n}return{st,bump:0,win:st.x==R.goal.x&&st.y==R.goal.y&&st.m==(1<<R.bolts.length)-1}}
+function rExec(R,prog){let st={x:R.s.x,y:R.s.y,d:R.sd,m:0,b:R.cap};for(const s of flat(prog)){const n=rApply(R,st,s.k);if(!n)return{st,bump:1};st=n}return{st,bump:0,win:st.x==R.goal.x&&st.y==R.goal.y&&st.m==(1<<R.bolts.length)-1}}
 const P_=a=>a.map(k=>typeof k=='string'?{k}:k);
 function genMaze(o){for(let tr=0;tr<400;tr++){const sy=rnd(0,o.h-1);let cur={x:0,y:sy},d=1;const path=[cur],vis=new Set(['0,'+sy]);
  while(path.length<o.len+1){const opts=[0,1,2,3].filter(k=>{const x=cur.x+DIRS[k][0],y=cur.y+DIRS[k][1];if(x<0||y<0||x>=o.w||y>=o.h||vis.has(x+','+y))return false;return DIRS.every(([a,b])=>{const X=x+a,Y=y+b;return!vis.has(X+','+Y)||(X==cur.x&&Y==cur.y)})});
@@ -3047,7 +3066,7 @@ sequenza:['Programma e sequenza',['Il programma è una lista di comandi. Volt li
 direzioni:['Destra e sinistra di Volt',['Gira fa voltare Volt. Avanti lo fa camminare.','Gira a destra e Gira a sinistra dipendono da dove guarda Volt, non da come guardi tu lo schermo. Gira fa voltare Volt sul posto.','Avanti e Gira sono comandi relativi: dipendono dalla direzione del robot. Le frecce Su, Giù, Destra e Sinistra sono assolute, come i punti cardinali.'],'Ogni Gira cambia la direzione di 90 gradi: quattro Gira a destra riportano Volt a guardare dove guardava prima.'],
 ripeti:['Ripeti (i cicli)',['Ripeti fa fare la stessa cosa tante volte.','Ripeti è un ciclo: i blocchi tra Ripeti e Fine vengono fatti tante volte quanto dice il numero. Così servono meno blocchi.','Cerca lo schema che si ripete, mettilo nel ciclo e conta quante volte serve. Si può mettere un ciclo dentro un altro ciclo.'],'Un ciclo dentro un ciclo moltiplica: Ripeti 4 con dentro Ripeti 3 Avanti fa 12 passi. I programmi veri usano i cicli per lavorare su milioni di dati.'],
 debug:['Il debug',['Se Volt sbaglia, cerca il comando sbagliato e cambialo.','Fare debug vuol dire trovare e correggere gli errori. Premi Via, guarda dove Volt sbaglia e controlla quel blocco.','Un buon metodo: segui il programma un blocco alla volta e confrontalo con quello che volevi. L’errore è dove le due cose si separano.'],'Il nome viene da un insetto (in inglese bug) trovato nel 1947 dentro un computer dell’Università di Harvard: lo incollarono sul diario di bordo come primo vero caso di bug.']};
-const CC={c1:['circuito'],c2:['conduttori'],c3:['interruttore','and'],c4:['circuito'],c5:['serie'],c6:['parallelo'],c7:['parallelo','interruttore'],c8:['polarita','circuito'],c9:['serie','parallelo'],
+const CC={mp:['sequenza'],c1:['circuito'],c2:['conduttori'],c3:['interruttore','and'],c4:['circuito'],c5:['serie'],c6:['parallelo'],c7:['parallelo','interruttore'],c8:['polarita','circuito'],c9:['serie','parallelo'],
  r1:['sequenza'],r2:['sequenza'],r3:['sequenza'],r4:['debug'],r5:['direzioni'],r6:['ripeti'],r7:['ripeti'],r8:['ripeti'],r9:['debug','ripeti'],r10:['sequenza','direzioni']};
 const W_='Collegano i pezzi e chiudono il giro.';
 const ROLE={
@@ -3127,7 +3146,7 @@ function stopAll(){sndOff();RUN=0;clearTimeout(RT);clearInterval(SNT);SNT=0;canc
 function go(v,a){stopAll();VIEW={v,a};window.scrollTo(0,0);head();
  if(!P()&&v!='new')return vWelcome();
  if(v=='world')return vWorld(a);if(v=='m')return startPlay(CH.find(c=>c.id==a));if(v=='prof')return vProf();if(v=='new')return vWelcome(true);
- if(v=='premi')return vPremi();if(v=='slide')return vSlide();if(v=='guida')return vGuida();if(v=='look')return vLook();if(v=='free')return vFree();if(v=='daily')return startDaily();
+ if(v=='premi')return vPremi();if(v=='mp')return vMpList();if(v=='mpnew'){ED=null;return vMpEdit()}if(v=='slide')return vSlide();if(v=='guida')return vGuida();if(v=='look')return vLook();if(v=='free')return vFree();if(v=='daily')return startDaily();
  vHome()}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go,g.dataset.a)}if(e.target.closest('#spk'))speak(SAYT);if(e.target.closest('#help'))showHelp()});
 
@@ -3137,7 +3156,7 @@ function roundTier(){const c=PLAY.c,p=P();return Math.min(p.lv==0?2:3,PLAY.b+(PL
 function nextRound(){const t=roundTier(),sc=PLAY.c.gen(t,PLAY.i);if(!sc){PLAY.n=PLAY.i;return finish()}SC=sc;window.scrollTo(0,0);
  ({grid:vGrid,mat:vMat,quiz:vQuiz,rob:vRob,rpred:vRob,snap:vSnap})[sc.k](sc)}
 function shell(inner){const c=PLAY.c,w=c.w,band={c:'c',r:'',s:'s'}[w];
- return `<section class="band ${band}"><button class="back" data-go="${PLAY.daily?'home':'world'}" data-a="${w}">‹ ${PLAY.daily?'Home':'Sfide'}</button><h1>${esc(PLAY.daily?'Sfida del giorno: '+c.t:c.t)}</h1><div class="bmeta">${PLAY.n>1?`<span>Scenario ${PLAY.i+1} di ${PLAY.n}</span><span class="rd">${range(0,PLAY.n-1).map(i=>`<i class="${i<PLAY.i?'g':i==PLAY.i?'c':''}"></i>`).join('')}</span>`:''}<span>Difficoltà ${'●'.repeat(roundTier())}${'○'.repeat(3-roundTier())}</span><button class="hbtn" id="help">? Come funziona</button></div></section><section class="play"><div class="bub">${volt('sm')}<div class="bt"><p id="bubt"></p><button class="spk" id="spk" aria-label="Ascolta">${SPK}</button></div></div>${inner}</section>`}
+ return `<section class="band ${band}"><button class="back" data-go="${PLAY.custom?'mp':PLAY.daily?'home':'world'}" data-a="${w}">‹ ${PLAY.custom?'Percorsi':PLAY.daily?'Home':'Sfide'}</button><h1>${esc(PLAY.daily?'Sfida del giorno: '+c.t:c.t)}</h1><div class="bmeta">${PLAY.n>1?`<span>Scenario ${PLAY.i+1} di ${PLAY.n}</span><span class="rd">${range(0,PLAY.n-1).map(i=>`<i class="${i<PLAY.i?'g':i==PLAY.i?'c':''}"></i>`).join('')}</span>`:''}<span>Difficoltà ${'●'.repeat(roundTier())}${'○'.repeat(3-roundTier())}</span><button class="hbtn" id="help">? Come funziona</button></div></section><section class="play"><div class="bub">${volt('sm')}<div class="bt"><p id="bubt"></p><button class="spk" id="spk" aria-label="Ascolta">${SPK}</button></div></div>${inner}</section>`}
 function roundDone(s,txt){PLAY.sc.push(s);if(PLAY.i+1<PLAY.n){const ov=document.createElement('div');ov.className='ov';
   ov.innerHTML=`<div class="win" role="dialog" aria-modal="true"><div class="wst">${stars(s)}</div><h2>Scenario ${PLAY.i+1} superato!</h2><p>${esc(txt||'')}</p><div class="row"><button class="big" id="nxr">Prossimo scenario</button></div></div>`;
   document.body.appendChild(ov);sfx.ok();if(voiceOn())speak('Bravo! '+(txt||''));$('#nxr').onclick=()=>{ov.remove();PLAY.i++;nextRound()}}
@@ -3226,7 +3245,7 @@ function vHome(){const p=P(),r=rankOf(p),nx=RANKS[r+1],x=xp(p),pct=nx?Math.round
  if(p.lv==0)speak(`Ciao ${p.name}! Scegli un mondo.`)}
 function vWorld(w){const p=P(),list=listFor(w),next=list.find(m=>!p.st[m.id]&&unlocked(m));
  app.innerHTML=`<section class="band ${{c:'c',r:'',s:'s'}[w]}"><button class="back" data-go="home">‹ Home</button><h1>${WN[w]}</h1></section>
- <section class="pad">${w=='s'?'<p class="note">Ogni esperimento si può rifare anche con il tuo kit di elettronica a scatto.</p>':''}<div class="ms">${list.map((m,i)=>{const u=unlocked(m);return `<button class="mt${m===next?' nx':''}${u?'':' lock'}" ${u?`data-go="m" data-a="${m.id}"`:'disabled'}><span class="n">${i+1}</span><b>${esc(m.t)}</b><span class="sts">${stars(p.st[m.id]||0)}</span>${u?(p.wn[m.id]?`<small>Giocata ${p.wn[m.id]} ${p.wn[m.id]==1?'volta':'volte'}${p.kit[m.id]?' · fatto col kit':''}</small>`:''):'<small>Prendi una stella nella sfida prima</small>'}</button>`}).join('')}</div>
+ <section class="pad">${w=='s'?'<p class="note">Ogni esperimento si può rifare anche con il tuo kit di elettronica a scatto.</p>':''}${w=='r'?`<button class="world wr" data-go="mp" style="width:100%;margin-bottom:16px">${ART_R}<div><h2>Percorsi inventati</h2><p>Inventa un percorso per Volt e gioca quelli della famiglia.</p></div></button>`:''}<div class="ms">${list.map((m,i)=>{const u=unlocked(m);return `<button class="mt${m===next?' nx':''}${u?'':' lock'}" ${u?`data-go="m" data-a="${m.id}"`:'disabled'}><span class="n">${i+1}</span><b>${esc(m.t)}</b><span class="sts">${stars(p.st[m.id]||0)}</span>${u?(p.wn[m.id]?`<small>Giocata ${p.wn[m.id]} ${p.wn[m.id]==1?'volta':'volte'}${p.kit[m.id]?' · fatto col kit':''}</small>`:''):'<small>Prendi una stella nella sfida prima</small>'}</button>`}).join('')}</div>
  ${p.lv==0?'<p class="note">Con il livello Primi passi si aprono altre sfide.</p>':''}</section>`}
 
 /* ================= premi e Volt ================= */
@@ -3316,10 +3335,10 @@ const ROCK=(x,y)=>`<path transform="translate(${x*64} ${y*64})" d="M10 48l5-21 1
 const PAD=(x,y)=>`<g transform="translate(${x*64} ${y*64})"><rect x="8" y="8" width="48" height="48" rx="12" fill="#ffd23f" stroke="#13204a" stroke-width="3"/><path d="M36 13l-13 21h9l-4 17 15-22h-9z" fill="#13204a"/></g>`;
 const NUT=(x,y)=>`<g id="n${x}_${y}" transform="translate(${x*64+32} ${y*64+32})"><path d="M-15 0l7.5-13h15l7.5 13-7.5 13h-15z" fill="#c3cad8" stroke="#5d6578" stroke-width="3"/><circle r="5.5" fill="#fff" stroke="#5d6578" stroke-width="2"/></g>`;
 const ROBOT='<rect x="-26" y="-12" width="7" height="24" rx="3" fill="#1f4fd1" stroke="#13204a" stroke-width="2"/><rect x="19" y="-12" width="7" height="24" rx="3" fill="#1f4fd1" stroke="#13204a" stroke-width="2"/><rect x="-21" y="-21" width="42" height="42" rx="12" fill="#ff7a2f" stroke="#13204a" stroke-width="3"/><rect x="-15" y="-17" width="30" height="16" rx="6" fill="#13204a"/><circle cx="-7" cy="-9" r="4" fill="#7df2ff"/><circle cx="7" cy="-9" r="4" fill="#7df2ff"/><path d="M0 -31l6 7h-12z" fill="#ffd23f" stroke="#13204a" stroke-width="2"/>';
-function vRob(sc){ROBS=rObj(sc.map,sc.sd);const pred=sc.k=='rpred';RP=(pred?sc.prog:sc.pre||[]).map(b=>({...b}));SEL=-1;RUN=0;let tries=0,answered=0;
+function vRob(sc){ROBS=rObj(sc.map,sc.sd,sc.cap);ROBS.custom=!!sc.custom;const pred=sc.k=='rpred';RP=(pred?sc.prog:sc.pre||[]).map(b=>({...b}));SEL=-1;RUN=0;let tries=0,answered=0;
  const keys=sc.pal=='abs'?['U','R','D','L']:sc.pal=='rel'?['F','TL','TR']:['F','TL','TR','REP','END'];
  const pal=keys.map(k=>`<button class="blk k${k}" data-k="${k}" aria-label="${BN[k]}">${bIcon(k)}${SC.rel?(k=='REP'?'Ripeti':BN[k]):''}</button>`).join('');
- app.innerHTML=shell(`<div class="boardw"><svg id="rg" class="board" viewBox="0 0 ${ROBS.w*64} ${ROBS.h*64}"></svg></div><div class="prog" id="prog"></div>`+(pred?'<p class="hint">Tocca la casella dove pensi che arriverà Volt.</p>':`<div class="pal rp" id="rpal">${pal}</div><div class="row"><button class="go" id="run">Via!</button><button class="ghost" id="del">Togli</button><button class="ghost" id="clr">Svuota</button></div>`));
+ app.innerHTML=shell((ROBS.cap!=null?`<div class="batt"><span>Batteria</span><div class="bb"><i id="bbar"></i></div><b id="bnum"></b></div>`:'')+`<div class="boardw"><svg id="rg" class="board" viewBox="0 0 ${ROBS.w*64} ${ROBS.h*64}"></svg></div>`+(sc.custom?mpLegend(sc.map):'')+`<div class="prog" id="prog"></div>`+(pred?'<p class="hint">Tocca la casella dove pensi che arriverà Volt.</p>':`<div class="pal rp" id="rpal">${pal}</div><div class="row"><button class="go" id="run">Via!</button><button class="ghost" id="del">Togli</button><button class="ghost" id="clr">Svuota</button></div>`));
  say(sc.say);rReset();rProg();
  if(pred){$('#rg').onclick=e=>{if(answered||RUN)return;const pt=svgPt($('#rg'),e),x=Math.floor(pt.x/64),y=Math.floor(pt.y/64);if(x<0||y<0||x>=ROBS.w||y>=ROBS.h)return;answered=1;
   sfx.click();
@@ -3331,9 +3350,10 @@ function vRob(sc){ROBS=rObj(sc.map,sc.sd);const pred=sc.k=='rpred';RP=(pred?sc.p
  $('#run').onclick=()=>{if(RUN)return rStop();tries++;rRun(()=>rEnd(tries))}}
 function svgPt(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
 function rProg(){$('#prog').innerHTML=progHTML()}
-function rReset(){const{s,g,w,h}=ROBS;RS={x:s.x,y:s.y,d:ROBS.sd,a:ROBS.sd*90,vx:s.x,vy:s.y,m:0};let t='';
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){const ch=g[y][x];t+=`<rect x="${x*64+2}" y="${y*64+2}" width="60" height="60" rx="10" class="tile" data-t="${x},${y}"/>`;if(ch=='#')t+=ROCK(x,y);if(ch=='B'||ch=='H')t+=PAD(x,y);if(ch=='*')t+=NUT(x,y)}
- $('#rg').innerHTML=t+`<g id="rob">${ROBOT}</g>`;rPlace()}
+function rReset(){const{s,g,w,h}=ROBS;RS={x:s.x,y:s.y,d:ROBS.sd,a:ROBS.sd*90,vx:s.x,vy:s.y,m:0,b:ROBS.cap,vb:ROBS.cap,turbo:0};let t='';
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const ch=g[y][x];t+=`<rect x="${x*64+2}" y="${y*64+2}" width="60" height="60" rx="10" class="tile" data-t="${x},${y}"/>`;if(ch=='#')t+=ROBS.custom?mpArt('#',x,y):ROCK(x,y);if('CF234OT'.includes(ch))t+=mpArt(ch,x,y);if(ch=='B'||ch=='H')t+=PAD(x,y);if(ch=='*')t+=NUT(x,y)}
+ $('#rg').innerHTML=t+`<g id="rob">${ROBOT}</g>`;rPlace();rBat()}
+function rBat(){const b=$('#bbar');if(!b||ROBS.cap==null)return;const v=Math.max(0,RS.vb);b.style.width=(100*v/ROBS.cap)+'%';b.style.background=v<=1?'#e0362c':v<=ROBS.cap/3?'#ff7a2f':'#2bb673';$('#bnum').textContent=v+' / '+ROBS.cap}
 function rPlace(){$('#rob')?.setAttribute('transform',`translate(${RS.vx*64+32} ${RS.vy*64+32}) rotate(${RS.a})`)}
 function tween(to,ms,cb){const fr={x:RS.vx,y:RS.vy,a:RS.a},t0=performance.now();
  const step=now=>{const k=Math.min(1,(now-t0)/ms),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;
@@ -3347,16 +3367,105 @@ function rRun(end){rReset();const steps=flat(RP);if(!steps.length)return say('Il
  const next=()=>{if(!RUN)return;if(i>=steps.length){setRun(0);hl(-1);return end()}const s=steps[i++];hl(s.i);rStep(s.k,ok=>{if(!ok){setRun(0);return}RT=setTimeout(next,110)})};next()}
 function rStep(k,cb){
  if(k=='TL'||k=='TR'){RS.d=(RS.d+(k=='TL'?3:1))%4;return tween({a:RS.a+(k=='TL'?-90:90)},280,()=>cb(true))}
- const move=()=>{const[dx,dy]=DIRS[RS.d],nx=RS.x+dx,ny=RS.y+dy,out=nx<0||ny<0||nx>=ROBS.w||ny>=ROBS.h;
-  if(out||ROBS.g[ny][nx]=='#'){sfx.bump();return tween({x:RS.x+dx*.3,y:RS.y+dy*.3},150,()=>tween({x:RS.x,y:RS.y},180,()=>{say(`Bum! Volt ha sbattuto contro ${out?'il bordo':'una roccia'}. Controlla il programma e riprova.`);cb(false)}))}
-  RS.x=nx;RS.y=ny;tween({x:nx,y:ny},320,()=>{const bi=ROBS.bolts.indexOf(nx+','+ny);if(bi>=0&&!(RS.m&(1<<bi))){RS.m|=1<<bi;$(`#n${nx}_${ny}`)?.remove();sfx.ok()}cb(true)})};
+ const move=()=>{const[dx,dy]=DIRS[RS.d],r=rMove(ROBS,RS,RS.d);
+  if(!r.ok&&r.why=='bump'){const nx=RS.x+dx,ny=RS.y+dy,out=nx<0||ny<0||nx>=ROBS.w||ny>=ROBS.h;sfx.bump();return tween({x:RS.x+dx*.3,y:RS.y+dy*.3},150,()=>tween({x:RS.x,y:RS.y},180,()=>{say(`Bum! Volt ha sbattuto contro ${out?'il bordo':ROBS.custom?'un ostacolo':'una roccia'}. Controlla il programma e riprova.`);cb(false)}))}
+  if(!r.ok){sfx.bad();say('Batteria scarica! Volt si è fermato. Passa da una base di ricarica gialla prima che la batteria finisca.');return cb(false)}
+  const fin=r.st,evs=r.ev.slice();
+  const run=()=>{if(!evs.length){Object.assign(RS,{x:fin.x,y:fin.y,m:fin.m,b:fin.b});return cb(true)}const e=evs.shift();
+   if(e.t=='move'||e.t=='jump'){if(e.t=='move'&&ROBS.cap!=null){RS.vb--;rBat()}if(e.t=='jump'){tone(260,.1,'sine',.12);tone(780,.2,'sine',.1,.1)}
+    tween({x:e.x,y:e.y},(e.t=='jump'?560:320)*(RS.turbo?.4:1),()=>{const nut=$(`#n${e.x}_${e.y}`);if(nut){nut.remove();sfx.ok()}run()})}
+   else{if(e.t=='charge'){RS.vb=ROBS.cap;rBat();tone(660,.1);tone(990,.15,'sine',.12,.1)}if(e.t=='turbo'){RS.turbo=1;tone(880,.08,'square',.06);tone(1320,.1,'square',.05,.08)}if(e.t=='nojump')sfx.bump();run()}};run()};
  if(k=='F')return move();
  const d='URDL'.indexOf(k);if(d==RS.d)return move();
  let diff=((d-RS.d)%4+4)%4;if(diff==3)diff=-1;RS.d=d;tween({a:RS.a+diff*90},200,move)}
 function rEnd(tries){const atGoal=RS.x==ROBS.goal.x&&RS.y==ROBS.goal.y,all=RS.m==(1<<ROBS.bolts.length)-1;
- if(atGoal&&all){const n=RP.length<=SC.par?3:RP.length<=SC.par+3?2:1,sc=SC;sfx.ok();RT=setTimeout(()=>{if(SC===sc)roundDone(n,sc.done)},500)}
+ if(atGoal&&all){const n=RP.length<=SC.par?3:RP.length<=SC.par+3?2:1,sc=SC;if(sc.custom)RS.won=1;sfx.ok();RT=setTimeout(()=>{if(SC===sc)sc.custom?mpFinish(n):roundDone(n,sc.done)},500)}
  else if(atGoal)say('Volt è arrivato, ma mancano ancora dei bulloni da raccogliere!');
- else say(tries>2&&SC.par?`Il programma è finito, ma Volt non è sulla stazione gialla. Aiutino: si può fare con ${SC.par} blocchi.`:'Il programma è finito, ma Volt non è sulla stazione gialla. Aggiungi o cambia dei comandi!')}
+ else{const dove=ROBS.fin?'sulla bandierina del traguardo':'sulla stazione gialla';say(tries>2&&SC.par&&SC.par<99?`Il programma è finito, ma Volt non è ${dove}. Aiutino: si può fare con ${SC.par} blocchi.`:`Il programma è finito, ma Volt non è ${dove}. Aggiungi o cambia dei comandi!`)}}
+
+
+/* ================= Inventa un percorso: editor di livelli per Volt (idea di un giocatore) ================= */
+const MP_TILES={'#':'Ostacolo',C:'Base di ricarica',F:'Traguardo','2':'Molla','O':'Salta-ostacoli',T:'Turbo'};
+function mpArt(ch,x,y){const t=`transform="translate(${x*64} ${y*64})"`;
+ if(ch=='#')return `<g ${t}><rect x="10" y="10" width="44" height="44" rx="8" fill="#ff7a2f" stroke="#13204a" stroke-width="3"/><path d="M22 22l20 20M42 22l-20 20" stroke="#13204a" stroke-width="5" stroke-linecap="round"/></g>`;
+ if(ch=='C')return `<g ${t}><rect x="10" y="10" width="44" height="44" rx="8" fill="#ffd23f" stroke="#13204a" stroke-width="3"/><circle cx="32" cy="32" r="6" fill="#13204a"/></g>`;
+ if(ch=='F')return `<g ${t}><path d="M20 54V10" stroke="#13204a" stroke-width="4" stroke-linecap="round"/><path d="M22 11h26v18H22z" fill="#fff" stroke="#13204a" stroke-width="2.5"/><path d="M22 11h6.5v6H22zM35 11h6.5v6H35zM28.5 17H35v6h-6.5zM41.5 17H48v6h-6.5zM22 23h6.5v6H22zM35 23h6.5v6H35z" fill="#13204a"/></g>`;
+ if('234'.includes(ch))return `<g ${t}><rect x="10" y="10" width="44" height="44" rx="8" fill="#13204a"/><path d="M20 36l12-12 12 12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 46h20" stroke="#ffd23f" stroke-width="4" stroke-dasharray="3 3"/><text x="47" y="24" text-anchor="middle" font-size="14" font-weight="800" fill="#ffd23f" font-family="Nunito">${ch}</text></g>`;
+ if(ch=='O')return `<g ${t}><rect x="10" y="10" width="44" height="44" rx="8" fill="#8b5cf6" stroke="#13204a" stroke-width="3"/><path d="M17 44q15-30 30 0" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path d="M47 44l-7-3M47 44l1-7" stroke="#fff" stroke-width="4" stroke-linecap="round"/><rect x="27" y="38" width="10" height="10" rx="2" fill="#ff7a2f"/></g>`;
+ if(ch=='T')return `<g ${t}><rect x="12" y="20" width="40" height="24" rx="6" fill="#14532d" stroke="#13204a" stroke-width="2.5"/><path d="M22 26l8 6-8 6M33 26l8 6-8 6" fill="none" stroke="#7cfc9a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+ return ''}
+function mpLegend(map){const s=map.join(''),items=[['C','Base: ricarica la batteria'],['2','Molla: salta il numero di caselle'],['O','Salta-ostacoli: salta i blocchi arancioni'],['T','Turbo: Volt va più veloce'],['F','Traguardo']].filter(([c])=>c=='2'?/[234]/.test(s):s.includes(c));
+ return `<div class="mpleg">${items.map(([c,t])=>`<span><svg viewBox="8 8 48 48" aria-hidden="true">${mpArt(c,0,0)}</svg>${esc(t)}</span>`).join('')}</div>`}
+function mpValid(l){return!!l&&typeof l.id=='string'&&/^[\w-]{1,40}$/.test(l.id)&&Number.isInteger(l.w)&&Number.isInteger(l.h)&&l.w>=4&&l.w<=8&&l.h>=4&&l.h<=8&&Array.isArray(l.rows)&&l.rows.length==l.h&&l.rows.every(r=>typeof r=='string'&&r.length==l.w&&/^[.#CF234OT]+$/.test(r))&&Number.isInteger(l.sx)&&Number.isInteger(l.sy)&&l.sx>=0&&l.sy>=0&&l.sx<l.w&&l.sy<l.h&&[0,1,2,3].includes(l.sd)&&Number.isInteger(l.cap)&&l.cap>=1&&l.cap<=30}
+const mpMap=l=>l.rows.map((r,y)=>y==l.sy?r.slice(0,l.sx)+'R'+r.slice(l.sx+1):r);
+function mpMerge(a,b){const del=uniq(a.mpdel,b.mpdel),by={};[...(a.mp||[]),...(b.mp||[])].forEach(l=>{if(mpValid(l)&&!del.includes(l.id)&&(!by[l.id]||(l.u||0)>(by[l.id].u||0)))by[l.id]=l});return Object.values(by).sort((x,y)=>(x.c||0)-(y.c||0))}
+function mpCheck(l){const rel=(P()||{}).lv>=1,R=rObj(mpMap(l),l.sd,l.cap);if(R.goal.x<0)return{ok:0,why:'Metti la bandierina del traguardo.'};const s=rSolve(R,rel);return s?{ok:1,par:s.length}:{ok:0,why:'Così Volt non ce la fa ad arrivare al traguardo: aggiungi una base di ricarica, dai più batteria o togli un ostacolo.'}}
+let ED=null;
+const mpNew=()=>({id:'m'+Date.now().toString(36),name:'',w:6,h:6,rows:Array(6).fill('......'),sx:0,sy:0,sd:1,cap:6,ok:0,u:0,c:Date.now()});
+function vMpEdit(L){stopAll();VIEW={v:'mpedit'};if(L)ED=clone(L);if(!ED)ED=mpNew();const p=P();let tool='#';
+ const tools=[['R','Volt'],['F','Traguardo'],['C','Base'],['#','Ostacolo'],['2','Molla'],['O','Salta-ostacoli'],['T','Turbo'],['E','Gomma']];
+ const toolIcon=k=>k=='R'?`<svg viewBox="-32 -32 64 64" aria-hidden="true">${ROBOT}</svg>`:k=='E'?`<svg viewBox="0 0 80 80" aria-hidden="true">${ERASER}</svg>`:`<svg viewBox="8 8 48 48" aria-hidden="true">${mpArt(k,0,0)}</svg>`;
+ const exists=()=>(p.mp||[]).some(l=>l.id==ED.id);
+ const draw=()=>{const s=[];for(let y=0;y<ED.h;y++)for(let x=0;x<ED.w;x++){s.push(`<g data-c="${x},${y}"><rect x="${x*64+2}" y="${y*64+2}" width="60" height="60" rx="10" class="tile"/>${mpArt(ED.rows[y][x],x,y)}</g>`)}
+  s.push(`<g transform="translate(${ED.sx*64+32} ${ED.sy*64+32}) rotate(${ED.sd*90})" style="pointer-events:none">${ROBOT}</g>`);
+  $('#meb').setAttribute('viewBox',`0 0 ${ED.w*64} ${ED.h*64}`);$('#meb').innerHTML=s.join('');
+  $('#mtl').innerHTML=tools.map(([k,n])=>`<button class="pc${tool==k?' on':''}" data-tool="${k}">${toolIcon(k)}<span>${n}</span></button>`).join('');
+  $('#mcap').textContent=ED.cap+' passi';$('#msz').innerHTML=[5,6,7].map(n=>`<button class="chip${ED.w==n?' on':''}" data-sz="${n}">${n} × ${n}</button>`).join('');
+  $('#mdel').style.display=exists()?'':'none'};
+ app.innerHTML=`<section class="band"><button class="back" data-go="mp">‹ Percorsi</button><h1>Inventa un percorso</h1></section><section class="play">
+ <div class="bub">${volt('sm')}<div class="bt"><p id="bubt"></p><button class="spk" id="spk" aria-label="Ascolta">${SPK}</button></div></div>
+ <label class="fld">Nome del percorso<input id="mnm" maxlength="24" autocomplete="off" value="${esc(ED.name)}" placeholder="Il percorso di ${esc(p.name)}"></label>
+ <div class="row" style="justify-content:space-between;margin:10px 0"><div class="chips" id="msz"></div><div class="row" style="margin:0"><span>Batteria</span><button class="ghost" id="mcm" aria-label="Meno batteria">−</button><b id="mcap"></b><button class="ghost" id="mcp" aria-label="Più batteria">+</button></div></div>
+ <div class="boardw"><svg id="meb" class="board"></svg></div>
+ <div class="pal" id="mtl"></div>
+ <div class="row"><button class="go" id="mpr">Prova</button><button class="big" id="msv">Salva</button><button class="ghost danger" id="mdel">Elimina</button></div>
+ <p class="note fmsg" id="mmsg"></p></section>`;
+ say('Scegli un pezzo qui sotto e tocca una casella per metterlo. Tocca Volt per girarlo, tocca una molla per cambiare quante caselle fa saltare. Ogni passo consuma un po’ di batteria: le basi gialle la ricaricano.');
+ const msg=t=>{$('#mmsg').textContent=t};
+ const changed=()=>{ED.ok=0;ED.name=$('#mnm').value.trim().slice(0,24)};
+ $('#mtl').onclick=e=>{const b=e.target.closest('[data-tool]');if(!b)return;tool=b.dataset.tool;sfx.click();draw()};
+ $('#msz').onclick=e=>{const b=e.target.closest('[data-sz]');if(!b)return;const n=+b.dataset.sz;ED.rows=range(0,n-1).map(y=>range(0,n-1).map(x=>(ED.rows[y]||'')[x]||'.').join(''));ED.w=ED.h=n;ED.sx=Math.min(ED.sx,n-1);ED.sy=Math.min(ED.sy,n-1);ED.rows[ED.sy]=ED.rows[ED.sy].slice(0,ED.sx)+'.'+ED.rows[ED.sy].slice(ED.sx+1);changed();sfx.click();draw()};
+ $('#mcm').onclick=()=>{ED.cap=Math.max(2,ED.cap-1);changed();draw()};$('#mcp').onclick=()=>{ED.cap=Math.min(20,ED.cap+1);changed();draw()};
+ $('#mnm').oninput=()=>{ED.name=$('#mnm').value.trim().slice(0,24)};
+ const set=(x,y,ch)=>{ED.rows[y]=ED.rows[y].slice(0,x)+ch+ED.rows[y].slice(x+1)};
+ $('#meb').onclick=e=>{const g=e.target.closest('[data-c]');if(!g)return;const[x,y]=g.dataset.c.split(',').map(Number),cur=ED.rows[y][x],isV=x==ED.sx&&y==ED.sy;
+  if(tool=='R'){if(isV)ED.sd=(ED.sd+1)%4;else{ED.sx=x;ED.sy=y;set(x,y,'.')}}
+  else if(isV){msg('Qui c’è Volt: spostalo prima con il pezzo Volt.');return}
+  else if(tool=='E')set(x,y,'.');
+  else if(tool=='F'){ED.rows=ED.rows.map(r=>r.replace('F','.'));set(x,y,'F')}
+  else if(tool=='2'&&'234'.includes(cur))set(x,y,String(cur=='4'?2:+cur+1));
+  else set(x,y,tool);
+  changed();msg('');tone(500,.04,'triangle',.07);draw()};
+ const store=()=>{ED.name=$('#mnm').value.trim().slice(0,24)||('Il percorso di '+p.name);ED.u=Date.now();ED.c=ED.c||ED.u;p.mp=(p.mp||[]).filter(l=>l.id!=ED.id);p.mp.push(clone(ED));p.mp=p.mp.slice(-40);save()};
+ $('#msv').onclick=()=>{store();const c=mpCheck(ED);sfx.ok();msg(ED.ok?'Salvato! Il percorso è pronto per la famiglia.':c.ok?'Salvato! Ora premi Prova e arriva al traguardo: solo così gli altri potranno giocarlo.':'Salvato, ma attenzione: '+c.why)};
+ $('#mpr').onclick=()=>{const c=mpCheck(ED);if(!c.ok&&ED.rows.join('').indexOf('F')<0)return msg(c.why);if(!c.ok)msg(c.why);store();mpPlay(ED,true)};
+ $('#mdel').onclick=()=>confirmBox('Eliminare il percorso?',`“${ED.name||'Senza nome'}” sparisce anche dagli altri dispositivi della famiglia.`,'Elimina',()=>{p.mp=(p.mp||[]).filter(l=>l.id!=ED.id);p.mpdel=uniq(p.mpdel,[ED.id]);save();ED=null;go('mp')});
+ draw()}
+function mpPreview(l){let s='';for(let y=0;y<l.h;y++)for(let x=0;x<l.w;x++){s+=`<rect x="${x*64+2}" y="${y*64+2}" width="60" height="60" rx="10" class="tile"/>`+mpArt(l.rows[y][x],x,y)}
+ return `<svg viewBox="0 0 ${l.w*64} ${l.h*64}" aria-hidden="true">${s}<g transform="translate(${l.sx*64+32} ${l.sy*64+32}) rotate(${l.sd*90})">${ROBOT}</g></svg>`}
+function vMpList(){stopAll();VIEW={v:'mp'};const p=P(),mine=(p.mp||[]).filter(mpValid),fam=[];
+ Object.entries(DB.p).forEach(([id,q])=>{if(id!=DB.cur)(q.mp||[]).forEach(l=>{if(l.ok&&mpValid(l))fam.push({l,a:q.name})})});
+ const card=(l,a,own)=>`<div class="mpc">${mpPreview(l)}<div><b>${esc(l.name||'Senza nome')}</b><small>${own?(l.ok?'Pronto per la famiglia':'Da provare: arriva al traguardo con Prova'):'di '+esc(a)} · batteria ${l.cap}</small><span class="sts">${stars((p.mpw||{})[l.id]||0)}</span>
+ <div class="row" style="justify-content:flex-start;margin-top:6px">${own?`<button class="${l.ok?'ghost':'go'}" data-play="${esc(l.id)}" data-own="1">${l.ok?'Gioca':'Prova'}</button><button class="ghost" data-edit="${esc(l.id)}">Modifica</button>`:`<button class="go" data-play="${esc(l.id)}">Gioca</button>`}</div></div></div>`;
+ app.innerHTML=`<section class="band"><button class="back" data-go="world" data-a="r">‹ Robot</button><h1>Percorsi inventati</h1></section><section class="pad">
+ <button class="world wr" data-go="mpnew" style="width:100%">${ART_R}<div><h2>Inventa un percorso</h2><p>Basi di ricarica, ostacoli, molle, salta-ostacoli e turbo: decidi tu!</p></div></button>
+ <h2 style="margin-top:22px">I miei percorsi</h2>${mine.length?`<div class="mpl">${mine.map(l=>card(l,p.name,1)).join('')}</div>`:'<p class="note" style="text-align:start">Non hai ancora inventato percorsi.</p>'}
+ <h2 style="margin-top:22px">Percorsi della famiglia</h2>${fam.length?`<div class="mpl">${fam.map(f=>card(f.l,f.a,0)).join('')}</div>`:`<p class="note" style="text-align:start">${Object.keys(DB.p).length>1?'Gli altri giocatori non hanno ancora percorsi pronti.':'Qui arrivano i percorsi degli altri giocatori di questo dispositivo e del codice famiglia.'}</p>`}</section>`;
+ app.onclick=e=>{if(VIEW.v!='mp')return;const pl=e.target.closest('[data-play]'),ed=e.target.closest('[data-edit]');
+  if(pl){const id=pl.dataset.play,own=!!pl.dataset.own,l=own?mine.find(x=>x.id==id):(fam.find(f=>f.l.id==id)||{}).l,a=own?p.name:(fam.find(f=>f.l.id==id)||{}).a;if(l)mpPlay(l,own&&!l.ok,a)}
+  if(ed){const l=mine.find(x=>x.id==ed.dataset.edit);if(l)vMpEdit(l)}}}
+function mpPlay(l,test,author){stopAll();const p=P(),rel=p.lv>=1,map=mpMap(l),R=rObj(map,l.sd,l.cap),sol=rSolve(R,rel);
+ const sc={k:'rob',rel,map,sd:l.sd,cap:l.cap,par:sol?sol.length:99,pal:rel?'rep':'abs',custom:1,
+  say:test?'Prova il tuo percorso: porta Volt alla bandierina del traguardo senza finire la batteria.':`Il percorso “${l.name}” di ${author||'un giocatore'}: porta Volt alla bandierina del traguardo senza finire la batteria.`,
+  done:'Traguardo! Hai controllato la batteria come un vero ingegnere.'};
+ PLAY={c:{id:'mp',w:'r',t:l.name||'Percorso',n:1},i:0,n:1,sc:[],b:1,custom:l,test,author:author||p.name};VIEW={v:'play',w:'r'};SC=sc;window.scrollTo(0,0);vRob(sc)}
+function mpFinish(n){const p=P(),L=PLAY.custom,ov=document.createElement('div');ov.className='ov';let body;
+ if(PLAY.test){const l=(p.mp||[]).find(x=>x.id==L.id);if(l){l.ok=1;l.u=Date.now()}if(ED&&ED.id==L.id)ED.ok=1;event('mpmade');save();
+  body=`<h2>Percorso superato!</h2><p>Ora “${esc(L.name)}” è pronto: lo possono giocare anche gli altri giocatori della famiglia.</p><div class="row"><button class="ghost" data-x="e">Modifica</button><button class="big" data-x="l">I miei percorsi</button></div>`}
+ else{p.mpw=p.mpw||{};p.mpw[L.id]=Math.max(p.mpw[L.id]||0,n);const other=!(p.mp||[]).some(x=>x.id==L.id);save();if(other)event('mpfam');
+  body=`<div class="wst">${stars(n)}</div><h2>Traguardo!</h2><p>Hai finito il percorso “${esc(L.name)}”${other?' di '+esc(PLAY.author):''}.</p><div class="row"><button class="ghost" data-x="a">Ancora</button><button class="big" data-x="l">Altri percorsi</button></div>`}
+ ov.innerHTML=`<div class="win" role="dialog" aria-modal="true">${volt('big')}${body}</div>`;document.body.appendChild(ov);sfx.win();head();
+ ov.onclick=e=>{const x=e.target.closest('[data-x]')?.dataset.x;if(!x)return;ov.remove();if(x=='e')vMpEdit();else if(x=='a')mpPlay(L,false,PLAY.author);else go('mp')}}
 
 /* ================= vista: esperimenti a scatto e officina libera ================= */
 let PCS=[],GH=[],TRAY={},STA=null,EX={},MIST=0,BUILT=0,SDONE=0,FREEM=0;
