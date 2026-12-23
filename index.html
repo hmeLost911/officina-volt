@@ -31,6 +31,41 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ye);outline-off
 .mpl{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.mpc{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:16px;padding:10px}.mpc>svg{width:96px;height:96px;flex:none}.mpc small{display:block;opacity:.75}
 #mtl .pc svg{width:40px;height:40px}#mtl .pc span{font-size:.78rem;font-weight:800}
 .fld{display:flex;flex-direction:column;gap:4px;font-weight:800}.fld input{font:inherit;padding:8px 10px;border:3px solid #13204a;border-radius:12px}
+/* esperimenti in orizzontale: base a sinistra, fumetto, pezzi e domande a destra, tutto in una schermata */
+@media (orientation:landscape) and (min-width:560px) and (min-aspect-ratio:5/4){
+html.snp body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+html.snp #hd{flex:none;padding-top:4px;padding-bottom:4px}
+html.snp #app{flex:1;min-height:0;display:flex;flex-direction:column}
+html.snp .band{flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;padding:2px 16px 6px}
+html.snp .band .back{width:auto;margin:0;min-height:36px}
+html.snp .band h1{margin:0;font-size:clamp(20px,3.2vw,28px);max-width:none}
+html.snp .band .bmeta{margin:0 0 0 auto;max-width:none;font-size:14px}
+html.snp .play{flex:1;min-height:0;max-width:1400px;width:100%;box-sizing:border-box;padding:8px 14px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(250px,1fr);grid-template-rows:auto minmax(0,max-content) minmax(0,1fr);column-gap:18px}
+html.snp .play:has(.fpan){grid-template-rows:auto minmax(0,1fr) auto}
+html.snp .play>.bub{grid-column:2;grid-row:1;margin-bottom:6px}
+html.snp .play>.boardw{grid-column:1;grid-row:1/4;min-height:0;height:100%;align-items:center}
+html.snp .play .board{width:100%;height:100%;max-width:none;max-height:none}
+html.snp .play>#tray{grid-column:2;grid-row:2;margin:4px 0;min-height:0;overflow:auto;align-content:flex-start}
+html.snp .play>#pan,html.snp .play>.fpan{grid-column:2;grid-row:3;min-height:0;overflow:auto;align-self:stretch}
+html.snp .play .bub p{font-size:15px}
+}
+@media (orientation:landscape) and (min-width:560px) and (min-aspect-ratio:5/4) and (max-height:560px){
+html.snp #hd{display:none}
+html.snp .band{padding:0 14px 2px}
+html.snp .band .back{min-height:32px}
+html.snp .band h1{font-size:20px}
+html.snp .hbtn{min-height:30px;padding:2px 12px}
+html.snp .play{padding:6px 10px;column-gap:12px;grid-template-columns:minmax(0,1.1fr) minmax(250px,1fr)}
+html.snp .play>.bub .vt,html.snp .play>.bub>svg,html.snp .play>.bub>.volt{display:none}
+html.snp .play .bub p{font-size:13.5px;line-height:1.3}
+html.snp .play .bub .spk{width:34px;height:34px}
+html.snp .play>#tray{gap:6px}
+html.snp #tray .pc{width:78px;padding:3px 2px}
+html.snp #tray .pc svg{width:40px;height:40px}html.snp #tray .pc span{font-size:11.5px}
+html.snp .qz{gap:5px;margin-top:4px}html.snp .qz h3,html.snp .kitc h3{font-size:17px}
+html.snp .opt{min-height:40px;padding:4px 10px;font-size:14px}
+html.snp .kitc{padding:10px;margin-top:6px;gap:5px;font-size:14px}
+}
 </style>
 </head>
 <body>
@@ -3142,7 +3177,7 @@ const baseTier=c=>{const p=P(),w=p.wn[c.id]||0;return Math.min(p.lv==0?2:3,w==0?
 /* ================= navigazione ================= */
 let VIEW={v:'home'},PLAY=null,SC=null,CELLS=[],INV={},TOOL=null,MOVES=0,WON=0,WASSHORT=0,RUN=0,RT=0,RAF=0,SNT=0;
 function head(){const p=P();document.documentElement.classList.toggle('up',!!p&&p.lv==0);$('#hd').innerHTML=`<button class="logo" data-go="home">${volt('xs')}<span>Officina Volt</span></button>`+(p?`<span class="tot">${STAR(1)}${sumSt(p)}</span><button class="who" data-go="prof">${volt('xxs',p.look)}${esc(p.name)}</button>`:'')}
-function stopAll(){sndOff();RUN=0;clearTimeout(RT);clearInterval(SNT);SNT=0;cancelAnimationFrame(RAF);buzz(false);try{speechSynthesis.cancel()}catch(e){}document.querySelectorAll('.ov').forEach(o=>o.remove())}
+function stopAll(){document.documentElement.classList.remove('snp');sndOff();RUN=0;clearTimeout(RT);clearInterval(SNT);SNT=0;cancelAnimationFrame(RAF);buzz(false);try{speechSynthesis.cancel()}catch(e){}document.querySelectorAll('.ov').forEach(o=>o.remove())}
 function go(v,a){stopAll();VIEW={v,a};window.scrollTo(0,0);head();
  if(!P()&&v!='new')return vWelcome();
  if(v=='world')return vWorld(a);if(v=='m')return startPlay(CH.find(c=>c.id==a));if(v=='prof')return vProf();if(v=='new')return vWelcome(true);
@@ -3543,10 +3578,11 @@ function snapUpdate(tick){const now=performance.now();let R=simCore(snapParts(PC
  if(BUILT&&!SDONE&&SC.e.goal(R.r,EX,S)){SDONE=1;sfx.win();setTimeout(snapDone,700)}}
 function vSnap(sc){FREEM=0;PCS=[];GH=sc.pcs.map(p=>({...p,hide:sc.free&&p.t=='W'&&!p.trap}));TRAY={};GH.forEach(g=>{const k=pcode(g);TRAY[k]=(TRAY[k]||0)+1});
  TOOL=Object.keys(TRAY)[0];STA=null;EX={dirs:new Set(),heard:new Set(),short:0,fly:0,canBurn:0};MIST=0;BUILT=0;SDONE=0;LSIG='';
+document.documentElement.classList.add('snp');
  app.innerHTML=shell(`<div class="boardw"><svg id="sb" class="board" viewBox="0 0 ${sx(SW-1)+36} ${sy(SH-1)+36}"></svg></div><div class="pal" id="tray"></div><div id="pan"></div>`);
  say(sc.say+(sc.free?' Questa volta i fili non sono disegnati: mettili tu dove servono!':''));snapBind();snapUpdate();clearInterval(SNT);SNT=setInterval(()=>{if(PCS.some(p=>p.t=='U'||p.t=='C'))snapUpdate(1)},80)}
 function vFree(){stopAll();VIEW={v:'free'};FREEM=1;PCS=[];GH=[];TRAY={};['W2','W3','W4','W5','W6','B','S','P','K','M','Z','D','R','F','U1','U2','U3','O','C','A'].forEach(k=>TRAY[k]=99);TOOL='B';STA=null;EX={dirs:new Set(),heard:new Set(),short:0,fly:0,canBurn:1};LSIG='';BUILT=1;SDONE=0;
- app.innerHTML=`<section class="band f"><button class="back" data-go="home">‹ Home</button><h1>Officina libera</h1></section><section class="play"><div class="bub">${volt('sm')}<div class="bt"><p id="bubt"></p><button class="spk" id="spk" aria-label="Ascolta">${SPK}</button></div></div><div class="boardw"><svg id="sb" class="board" viewBox="0 0 ${sx(SW-1)+36} ${sy(SH-1)+36}"></svg></div><div class="pal" id="tray"></div><div class="row"><button class="ghost" id="fclr">Svuota la base</button></div></section>`;
+ app.innerHTML=`<section class="band f"><button class="back" data-go="home">‹ Home</button><h1>Officina libera</h1></section><section class="play"><div class="bub">${volt('sm')}<div class="bt"><p id="bubt"></p><button class="spk" id="spk" aria-label="Ascolta">${SPK}</button></div></div><div class="boardw"><svg id="sb" class="board" viewBox="0 0 ${sx(SW-1)+36} ${sy(SH-1)+36}"></svg></div><div class="pal" id="tray"></div><div class="row fpan"><button class="ghost" id="fclr">Svuota la base</button></div></section>`;document.documentElement.classList.add('snp');
  say('Costruisci quello che vuoi! Scegli un pezzo, tocca un bottone della base e poi un bottone giallo. Con Usa accendi gli interruttori e giri la pila e il LED.');
  $('#tray').innerHTML=trayHTML();$('#fclr').onclick=()=>{PCS=[];EX.short=0;snapUpdate()};snapBind();snapUpdate();clearInterval(SNT);SNT=setInterval(()=>{if(PCS.some(p=>p.t=='U'||p.t=='C'))snapUpdate(1)},80)}
 function snapBind(){const sb=$('#sb');
